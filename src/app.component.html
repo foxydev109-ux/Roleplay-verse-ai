@@ -1,0 +1,921 @@
+<!-- Weather Overlay -->
+@if(store.user()?.settings.enableWeatherEffects && !store.user()?.settings.accessibility.reduceMotion) {
+  <div class="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+    @if(activeWorldWeather() === 'Snowy') {
+      @for(_ of [].constructor(50); track $index) {
+        <div class="snowflake" [style.left.%]="$index * 2" [style.animation-duration.s]="10 + Math.random() * 10" [style.animation-delay.s]="Math.random() * 10"></div>
+      }
+    }
+    @if(activeWorldWeather() === 'Rainy' || activeWorldWeather() === 'Stormy') {
+      @for(_ of [].constructor(80); track $index) {
+        <div class="raindrop" [style.left.%]="$index * 1.25" [style.animation-duration.s]="0.5 + Math.random() * 0.5" [style.animation-delay.s]="Math.random() * 5"></div>
+      }
+    }
+  </div>
+}
+
+
+<!-- Romance Confirmation Modal -->
+@if(romanceConfirmation(); as confirm) {
+  <div class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 animate-fade-in backdrop-blur-sm">
+    <div class="bg-surface w-full max-w-md rounded-2xl p-6 border-2 border-amber-500/50 space-y-4 animate-slide-up text-center shadow-2xl shadow-amber-500/20">
+      <div class="w-16 h-16 mx-auto bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center border-2 border-amber-500/30">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a3 3 0 0 1 3 3v.066c.324.128.64.294.946.492a.5.5 0 0 1 .12.643l-1.5 2.5a.5.5 0 0 1-.644.12l-.945-.492V11a3 3 0 0 1-6 0V7.82a.5.5 0 0 1-.644-.12l-1.5-2.5a.5.5 0 0 1 .12-.643A4.01 4.01 0 0 1 5 4.066V4a3 3 0 0 1 3-3m0 1a2 2 0 0 0-2 2v.066a5.01 5.01 0 0 0-.853.385l-1.5 2.5a.5.5 0 0 0 .12.643l.945.492V11a2 2 0 1 0 4 0V7.58a.5.5 0 0 0-.12-.357l-.945-.492a.5.5 0 0 0-.246-.062V4a2 2 0 0 0-2-2"/></svg>
+      </div>
+      <h2 class="text-xl font-bold text-amber-400">Confirmation: {{ confirm.level }} Romance</h2>
+      @if(confirm.level === 'PG13') {
+        <p class="text-slate-300">This setting allows for more developed romantic themes, like dating scenarios and kissing. It may imply sensual situations ('fade-to-black') but will never contain explicit descriptions.</p>
+      } @else {
+        <p class="text-slate-300">This setting is for 18+ users only. It allows for mature, complex, and intense emotional themes. While it may allude to adult situations, it does <b class="text-white">not</b> permit graphic or explicit sexual content, in accordance with platform safety policies.</p>
+      }
+       <p class="text-xs text-slate-400">You will only see this confirmation once per rating level.</p>
+      <div class="flex gap-3 pt-2">
+        <button (click)="confirm.onCancel()" class="flex-1 py-3 bg-slate-700 rounded-lg font-bold">Cancel</button>
+        <button (click)="confirm.onConfirm()" class="flex-1 py-3 bg-amber-600 rounded-lg font-bold">I Understand & Proceed</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Copyright Violation Modal -->
+@if(copyrightViolationWarning(); as warning) {
+  <div class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 animate-fade-in backdrop-blur-sm">
+    <div class="bg-surface w-full max-w-md rounded-2xl p-6 border-2 border-red-500/50 space-y-4 animate-slide-up text-center shadow-2xl shadow-red-500/20">
+      <div class="w-16 h-16 mx-auto bg-red-500/20 text-red-400 rounded-full flex items-center justify-center border-2 border-red-500/30">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>
+      </div>
+      <h2 class="text-xl font-bold text-red-400">Copyright Violation Detected</h2>
+      <p class="text-slate-300">Our AI detected the term "<b class="text-white">{{warning.violation}}</b>" in your creation, which appears to be copyrighted material.</p>
+      <div class="text-left text-sm bg-midnight/50 p-3 rounded-lg border border-slate-700">
+        <p class="font-bold mb-1">Rule:</p>
+        <p class="text-slate-400">To protect our community, all content on this platform must be original. Using characters, brands, or franchises from existing media (e.g., My Little Pony, Starbucks) is not permitted.</p>
+      </div>
+      <div class="text-left text-sm bg-red-900/20 p-3 rounded-lg border border-red-500/30">
+        <p class="font-bold mb-1 text-red-300">Consequence:</p>
+        @if(warning.strikes === 1) {
+          <p class="text-slate-400">This is your <b class="text-white">first strike</b>. Your Trust Score has been reduced. Further violations will lead to feature restrictions.</p>
+        } @else if (warning.strikes === 2) {
+           <p class="text-slate-400">This is your <b class="text-white">second strike</b>. Genius Mode and the Image Studio have been disabled. A third strike will disable all creation tools.</p>
+        } @else {
+           <p class="text-slate-400">This is your <b class="text-white">third strike</b>. All creation and AI generation features have been disabled. Please contact support to appeal.</p>
+        }
+      </div>
+      <button (click)="copyrightViolationWarning.set(null)" class="w-full mt-2 py-2 bg-red-600 rounded-lg font-bold">I Understand</button>
+    </div>
+  </div>
+}
+
+@if (!store.ageVerified()) {
+  <app-age-gate />
+} @else if (!store.user()) {
+  <app-auth />
+} @else if (!store.user()?.hasCompletedOnboarding) {
+  <app-onboarding />
+} @else {
+  <!-- Main Application -->
+  @if (store.activeSession()) {
+    @defer {
+      <app-chat />
+    } @placeholder {
+       <div class="fixed inset-0 bg-midnight flex items-center justify-center">
+        <div class="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    }
+  } @else {
+    <div id="main-content" class="main-view">
+      <main class="bg-midnight">
+        @switch (view()) {
+          @case ('home') {
+            @defer(on viewport) {
+              <div class="p-4 space-y-4">
+                <header class="flex justify-between items-start animate-fade-in">
+                  <div>
+                    <h1 class="text-3xl font-bold text-white">Discover</h1>
+                    <p class="text-slate-400">Find new characters to chat with.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button (click)="navigateTo('image-studio')" [disabled]="isImageStudioDisabled()" class="p-2 bg-surface rounded-lg border border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed" title="Image Studio">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                    </button>
+                    <button (click)="navigateTo('genius')" [disabled]="isGeniusDisabled()" class="p-2 bg-surface rounded-lg border border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed" title="Genius Mode">
+                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                    </button>
+                  </div>
+                </header>
+
+                @defer (on idle) {
+                  <div class="p-4 bg-surface rounded-xl border border-slate-800">
+                    <h2 class="font-bold text-amber-300/90 mb-3 text-sm tracking-wide">LIVING WORLD FEED</h2>
+                    <div class="space-y-3 max-h-40 overflow-y-auto pr-2">
+                      @for(event of livingWorldFeed(); track event.id) {
+                        <div class="text-xs flex items-start gap-2 text-slate-400">
+                          @if(event.type === 'world') {
+                             <div class="mt-0.5 w-5 h-5 flex-shrink-0 flex items-center justify-center rounded-full bg-slate-700/50"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+                          } @else {
+                             <div class="mt-0.5 w-5 h-5 flex-shrink-0 flex items-center justify-center rounded-full bg-slate-700/50"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                          }
+                          <p><span class="font-bold text-slate-300">[{{event.worldName}}]</span> {{ event.text }}</p>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                } @placeholder {
+                  <div class="p-4 bg-surface rounded-xl border border-slate-800 h-[196px] animate-pulse"></div>
+                }
+
+                <!-- Search and Sort -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input [(ngModel)]="characterSearchQuery" (ngModelChange)="characterSearchQuery.set($event)" type="text" placeholder="Search characters..." class="flex-grow bg-surface border border-slate-700 rounded-lg p-3 focus:border-brand-500 outline-none transition-colors">
+                  <div class="relative">
+                    <button (click)="isSortDropdownOpen.set(!isSortDropdownOpen())" class="w-full sm:w-auto bg-surface border border-slate-700 rounded-lg p-3 flex items-center justify-between">
+                      <span>Sort by: {{ characterSortMode() }}</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                    @if(isSortDropdownOpen()) {
+                      <div class="absolute top-full right-0 mt-1 w-full sm:w-48 bg-slate-800 rounded-lg shadow-lg border border-slate-700 z-10">
+                         @for(mode of ['Top', 'Trending', 'New', 'Last Messaged', 'Created By Me', 'Favorites', 'Following', 'Blocked']; track mode) {
+                          <button (click)="setSortMode(mode)" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-700">{{mode}}</button>
+                         }
+                      </div>
+                    }
+                  </div>
+                </div>
+                 <!-- Tag Filters -->
+                <div class="flex flex-wrap gap-2">
+                  @for(tag of allExploreTags(); track tag) {
+                    <button (click)="toggleExploreTag(tag)" [class]="selectedExploreTags().includes(tag) ? 'bg-brand-500 text-white ring-brand-400' : 'bg-surface text-slate-300 ring-slate-700'" class="px-3 py-1.5 text-xs font-semibold rounded-full ring-1 transition-colors">
+                      {{tag}}
+                    </button>
+                  }
+                </div>
+                <!-- Character Grid -->
+                @defer {
+                  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    @for(char of charactersToDisplay(); track char.id) {
+                      <div (click)="startChat(char)" [class.opacity-50]="char.status === 'Deceased'" [class.cursor-pointer]="char.status !== 'Deceased'" class="group relative overflow-hidden rounded-2xl aspect-w-1 aspect-h-1">
+                        <img [ngSrc]="char.avatarUrl" width="200" height="200" [alt]="char.name" class="w-full h-full object-cover transition-transform group-hover:scale-110 duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        @if (char.status !== 'Deceased') {
+                          <button (click)="shareCharacter($event, char)" aria-label="Share Character" class="absolute top-2 right-2 z-10 p-2 bg-black/50 rounded-full text-white hover:bg-black/75 transition-colors opacity-0 group-hover:opacity-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
+                          </button>
+                        }
+                        <div class="absolute bottom-0 left-0 right-0 p-3 text-white">
+                          <h3 class="font-bold truncate">{{char.name}}</h3>
+                          @if (char.status === 'Deceased') {
+                            <p class="text-xs text-red-400 font-bold">Deceased</p>
+                          } @else {
+                            <p class="text-xs text-slate-300 truncate">{{char.description}}</p>
+                          }
+                        </div>
+                      </div>
+                    } @empty {
+                      <div class="col-span-full text-center py-16 px-4 bg-surface rounded-lg">
+                        <p class="text-slate-400">No characters match your criteria.</p>
+                      </div>
+                    }
+                  </div>
+                } @placeholder {
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                        @for (_ of [].constructor(10); track $index) {
+                            <div class="rounded-2xl aspect-w-1 aspect-h-1 bg-surface animate-pulse"></div>
+                        }
+                    </div>
+                }
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case ('adventures') {
+            @defer(on viewport) {
+              <div class="p-4 space-y-4 animate-fade-in">
+                <header>
+                  <h1 class="text-3xl font-bold text-white">Adventures</h1>
+                  <p class="text-slate-400">Embark on pre-made journeys.</p>
+                </header>
+                <div class="flex gap-1 p-1 bg-surface rounded-xl border border-slate-800 text-sm">
+                  <button (click)="adventureView.set('scenarios')" [class]="adventureView() === 'scenarios' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Scenarios</button>
+                  <button (click)="adventureView.set('games')" [class]="adventureView() === 'games' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Games</button>
+                </div>
+                @if(adventureView() === 'scenarios') {
+                  <div class="space-y-3">
+                    @for(scenario of store.scenarios(); track scenario.id) {
+                      <div class="bg-surface p-4 rounded-lg border border-slate-800">
+                        <h3 class="font-bold text-lg">{{scenario.title}}</h3>
+                        <p class="text-sm text-slate-400 mt-1">{{scenario.description}}</p>
+                        <button (click)="startScenario(scenario)" class="mt-3 px-4 py-2 bg-brand-600 text-white font-bold rounded-lg text-sm">Begin</button>
+                      </div>
+                    } @empty { <p class="text-center text-slate-500 py-8">No scenarios available.</p> }
+                  </div>
+                }
+                @if(adventureView() === 'games') {
+                  <div class="space-y-3">
+                    @for(game of store.games(); track game.id) {
+                      <div class="bg-surface p-4 rounded-lg border border-slate-800">
+                        <h3 class="font-bold text-lg">{{game.name}}</h3>
+                        <p class="text-sm text-slate-400 mt-1">{{game.description}}</p>
+                         <button (click)="startGame(game)" class="mt-3 px-4 py-2 bg-brand-600 text-white font-bold rounded-lg text-sm">Play Game</button>
+                      </div>
+                    } @empty { <p class="text-center text-slate-500 py-8">No games available.</p> }
+                  </div>
+                }
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case ('create') {
+            @defer(on viewport) {
+              <div class="p-4 space-y-4 animate-fade-in">
+                <header>
+                  <h1 class="text-3xl font-bold text-white">Creation Hub</h1>
+                  @if(isCreationDisabled()) {
+                     <p class="text-red-400">Creation is disabled due to multiple copyright strikes.</p>
+                  } @else {
+                     <p class="text-slate-400">Bring your ideas to life.</p>
+                  }
+                </header>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <button [disabled]="isCreationDisabled()" (click)="navigateTo('create-character')" class="text-left bg-surface p-6 rounded-2xl border border-slate-800 hover:border-brand-500 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-800">
+                    <h2 class="text-xl font-bold text-brand-400 group-disabled:text-slate-500">Create Character</h2>
+                    <p class="text-slate-400 mt-1">Design a new AI personality for anyone to chat with.</p>
+                  </button>
+                  <button [disabled]="isCreationDisabled()" (click)="navigateTo('create-world')" class="text-left bg-surface p-6 rounded-2xl border border-slate-800 hover:border-brand-500 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-800">
+                    <h2 class="text-xl font-bold text-brand-400 group-disabled:text-slate-500">Create World</h2>
+                    <p class="text-slate-400 mt-1">Build the environment and establish the rules for your stories.</p>
+                  </button>
+                   <button [disabled]="isCreationDisabled()" (click)="navigateTo('create-style')" class="text-left bg-surface p-6 rounded-2xl border border-slate-800 hover:border-brand-500 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-800">
+                    <h2 class="text-xl font-bold text-brand-400 group-disabled:text-slate-500">Create Chat Style</h2>
+                    <p class="text-slate-400 mt-1">Define how your characters speak and express themselves.</p>
+                  </button>
+                   <button [disabled]="isCreationDisabled()" (click)="navigateTo('create-universe')" class="text-left bg-surface p-6 rounded-2xl border border-slate-800 hover:border-brand-500 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-800">
+                    <h2 class="text-xl font-bold text-brand-400 group-disabled:text-slate-500">Create Universe</h2>
+                    <p class="text-slate-400 mt-1">Link multiple worlds together under a single overarching theme.</p>
+                  </button>
+                  <button [disabled]="isCreationDisabled()" (click)="navigateTo('create-game')" class="text-left bg-surface p-6 rounded-2xl border border-slate-800 hover:border-brand-500 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-800">
+                    <h2 class="text-xl font-bold text-brand-400 group-disabled:text-slate-500">Create Game</h2>
+                    <p class="text-slate-400 mt-1">Design a structured adventure with objectives and rules.</p>
+                  </button>
+                  <button [disabled]="isCreationDisabled()" (click)="navigateTo('create-scenario')" class="text-left bg-surface p-6 rounded-2xl border border-slate-800 hover:border-brand-500 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-800">
+                    <h2 class="text-xl font-bold text-brand-400 group-disabled:text-slate-500">Create Scenario</h2>
+                    <p class="text-slate-400 mt-1">Craft a specific starting point for a story or interaction.</p>
+                  </button>
+                </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case ('chats') {
+            @defer(on viewport) {
+              <div class="p-4 space-y-4 animate-fade-in">
+                 <header>
+                  <h1 class="text-3xl font-bold text-white">Recent Chats</h1>
+                  <p class="text-slate-400">Continue your conversations.</p>
+                </header>
+                @defer {
+                  <div class="space-y-2">
+                    @for(session of recentSessions(); track session.id) {
+                      <button (click)="openSession(session.id)" class="w-full text-left flex items-center gap-4 p-3 bg-surface rounded-lg border border-slate-800 hover:bg-slate-800 transition-colors">
+                        <img [ngSrc]="getChar(session.characterId)?.avatarUrl || ''" [alt]="getChar(session.characterId)?.name" width="48" height="48" class="w-12 h-12 rounded-full object-cover">
+                        <div class="flex-1 min-w-0">
+                          <h3 class="font-bold truncate">{{ getChar(session.characterId)?.name }}</h3>
+                          <p class="text-sm text-slate-400 truncate">{{ session.messages[session.messages.length - 1]?.text || 'No messages yet.' }}</p>
+                        </div>
+                        <div class="text-xs text-slate-500 text-right">
+                          {{ session.lastInteraction | date:'shortTime' }}
+                        </div>
+                      </button>
+                    } @empty {
+                      <div class="text-center py-16 px-4">
+                        <p class="text-slate-400">You have no active chats.</p>
+                      </div>
+                    }
+                  </div>
+                } @placeholder {
+                    <div class="space-y-2">
+                        @for (_ of [].constructor(3); track $index) {
+                            <div class="w-full flex items-center gap-4 p-3 bg-surface rounded-lg border border-slate-800 animate-pulse">
+                                <div class="w-12 h-12 rounded-full bg-slate-700"></div>
+                                <div class="flex-1 min-w-0 space-y-2">
+                                    <div class="h-4 bg-slate-700 rounded w-3/4"></div>
+                                    <div class="h-3 bg-slate-700 rounded w-full"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case ('profile') {
+            @defer(on viewport) {
+              <app-profile (navigateTo)="navigateTo($event)" />
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('safety') {
+            @defer(on viewport) {
+              <app-safety-center (navigateTo)="navigateTo($event)"></app-safety-center>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case ('image-studio') {
+            @defer(on viewport) {
+              <div class="p-4 space-y-6 animate-fade-in">
+                  <header>
+                    <button (click)="navigateTo('home')" class="text-brand-400 font-bold mb-4">&larr; Back to Discover</button>
+                    <h1 class="text-3xl font-bold text-white">Image Studio</h1>
+                    <p class="text-slate-400">Bring your visual ideas to life with AI.</p>
+                  </header>
+
+                  <div class="bg-red-900/20 p-3 rounded-lg border border-red-500/30 text-center">
+                    <p class="text-xs text-red-300 font-bold">Original Content Only: Do not use copyrighted material in your prompts (e.g., My Little Pony, Starbucks). Violations result in account strikes.</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Controls -->
+                    <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                      <div>
+                        <label class="block text-sm font-medium mb-1">Prompt</label>
+                        <textarea [(ngModel)]="imageStudioPrompt" rows="5" class="w-full bg-midnight p-3 rounded-lg border border-slate-700 focus:border-brand-500 outline-none transition-colors" placeholder="e.g., A wise old dragon with shimmering emerald scales, perched atop a misty mountain peak."></textarea>
+                      </div>
+                      <div>
+                        <label class="block text-sm font-medium mb-1">Aspect Ratio</label>
+                        <div class="flex gap-2 p-1 bg-midnight rounded-xl border border-slate-700">
+                          <button (click)="imageAspectRatio.set('1:1')" [class]="imageAspectRatio() === '1:1' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Square (1:1)</button>
+                          <button (click)="imageAspectRatio.set('16:9')" [class]="imageAspectRatio() === '16:9' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Wide (16:9)</button>
+                          <button (click)="imageAspectRatio.set('9:16')" [class]="imageAspectRatio() === '9:16' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Tall (9:16)</button>
+                        </div>
+                      </div>
+                      <button (click)="generateImageFromStudio()" [disabled]="!imageStudioPrompt() || isGeneratingImage() || isImageStudioDisabled()" class="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 active:scale-95 text-white font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-brand-500/20">
+                        @if (isGeneratingImage()) {
+                          <span class="flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                            Generating...
+                          </span>
+                        } @else {
+                          <span>Generate Image</span>
+                        }
+                      </button>
+                       @if(isImageStudioDisabled()) {
+                        <p class="text-xs text-center text-red-400 pt-2">Image Studio is disabled due to copyright strikes.</p>
+                       }
+                    </div>
+                    <!-- Output -->
+                    <div class="bg-surface p-4 rounded-xl border border-slate-800 flex items-center justify-center aspect-[1/1] lg:aspect-auto">
+                      @if (isGeneratingImage()) {
+                        <div class="w-full h-full bg-midnight rounded-lg flex flex-col items-center justify-center gap-4 animate-pulse">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-600" viewBox="0 0 24 24"><path d="m21.25 21.25-3.5-3.5M3.75 3.75l3.5 3.5"/><path d="m3.75 21.25 3.5-3.5"/><path d="m21.25 3.75-3.5 3.5"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/></svg>
+                           <p class="text-slate-500 font-medium">The AI is painting...</p>
+                        </div>
+                      } @else if (generatedImageUrl()) {
+                        <div class="relative w-full h-full group">
+                          <img [ngSrc]="generatedImageUrl()!" alt="Generated image" fill class="rounded-lg object-contain">
+                          <a [href]="generatedImageUrl()!" download="roleplay-verse-image.jpg" class="absolute top-2 right-2 p-2 bg-black/60 rounded-full text-white hover:bg-black/80 transition-opacity opacity-0 group-hover:opacity-100 backdrop-blur-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                          </a>
+                        </div>
+                      } @else {
+                        <div class="text-center text-slate-500">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-2 text-slate-600" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                          <p>Your generated image will appear here.</p>
+                        </div>
+                      }
+                    </div>
+                  </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('create-character') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                <header class="mb-6">
+                  <button (click)="navigateTo('create')" class="text-brand-400 font-bold mb-4">&larr; Back to Creation Hub</button>
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h1 class="text-3xl font-bold text-white">Character Creator</h1>
+                      <p class="text-slate-400">Design a new AI to inhabit your worlds.</p>
+                    </div>
+                    <button (click)="openAiAssist('character')" class="flex items-center gap-2 px-4 py-2 bg-purple-600/20 text-purple-300 rounded-lg font-bold">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M12.97.23,8.02.13,3.03.23a2.5,2.5,0,0,0-2.3,2.3L.63,8l.1,4.77a2.5,2.5,0,0,0,2.3,2.3l4.95.1,4.95-.1a2.5,2.5,0,0,0,2.3-2.3L15.37,8l-.1-4.77a2.5,2.5,0,0,0-2.3-2.3ZM8,12.5a4.5,4.5,0,1,1,4.5-4.5A4.5,4.5,0,0,1,8,12.5Z"/></svg>
+                      <span>Quick Start AI</span>
+                    </button>
+                  </div>
+                  <div class="bg-red-900/20 p-3 mt-4 rounded-lg border border-red-500/30 text-center">
+                    <p class="text-xs text-red-300 font-bold">Original Content Only: Do not use copyrighted material (e.g., My Little Pony, Starbucks). Violations result in account strikes.</p>
+                  </div>
+                </header>
+
+                <div class="max-w-4xl mx-auto space-y-6">
+                  <!-- Simple/Advanced Toggle -->
+                  <div class="flex justify-center gap-1 p-1 bg-surface rounded-xl border border-slate-800 text-sm">
+                    <button (click)="isCharCreatorAdvanced.set(false)" [class]="!isCharCreatorAdvanced() ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Simple</button>
+                    <button (click)="isCharCreatorAdvanced.set(true)" [class]="isCharCreatorAdvanced() ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Advanced</button>
+                  </div>
+                  <!-- Core Details -->
+                  <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                    <h3 class="font-bold text-lg">Core Details</h3>
+                    <div class="flex items-start gap-6">
+                      <div class="flex-shrink-0 flex flex-col items-center gap-2 w-32">
+                        <img [ngSrc]="newChar.avatarUrl" width="128" height="128" class="w-32 h-32 rounded-full object-cover ring-2 ring-slate-700" alt="New character avatar">
+                        <div class="flex gap-2">
+                          <input type="file" (change)="handleAvatarUpload($event, 'char')" class="hidden" #charAvatarUpload>
+                          <button (click)="charAvatarUpload.click()" class="bg-slate-700/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">Upload</button>
+                          <button (click)="generateCharacterAvatar()" [disabled]="isGeneratingCharAvatar() || !newChar.description.trim()" class="bg-slate-700/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50">
+                            @if(isGeneratingCharAvatar()) { <span class="text-xs">Generating...</span> } @else { <span class="text-xs">Generate</span> }
+                          </button>
+                        </div>
+                      </div>
+                      <div class="flex-grow space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div><label class="block text-sm font-medium mb-1">Name *</label><input [(ngModel)]="newChar.name" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                          <div><label class="block text-sm font-medium mb-1">Gender</label><input [(ngModel)]="newChar.gender" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                          <div><label class="block text-sm font-medium mb-1">Age</label><input [(ngModel)]="newChar.age" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium mb-1">Core Description * <span class="text-slate-400 text-xs">(Personality, primary traits)</span></label>
+                          <textarea [(ngModel)]="newChar.description" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Behavior & Ratings -->
+                  <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                    <h3 class="font-bold text-lg">Behavior & Ratings</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div><label class="block text-sm font-medium mb-1">Bot Type</label><select [(ngModel)]="newChar.botType" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"><option>Roleplay</option><option>Chat</option><option>Story</option><option>Assistant</option></select></div>
+                      <div><label class="block text-sm font-medium mb-1">Content Level</label><select [(ngModel)]="newChar.contentLevel" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"><option>Safe</option><option>Fantasy</option>@if(isAdultTier()) {<option>Adult</option>}</select></div>
+                      <div>
+                        <label class="block text-sm font-medium mb-1">Romance Intensity</label>
+                        <select [ngModel]="newChar.romanceIntensity" (change)="handleRomanceChange($event)" class="w-full bg-midnight p-2 rounded-lg border border-slate-700">
+                          @for (level of availableRomanceIntensities(); track level) {
+                            <option [value]="level">{{level}}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Simple Mode Fields -->
+                  @if(!isCharCreatorAdvanced()) {
+                    <div class="animate-fade-in space-y-6">
+                      <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                        <h3 class="font-bold text-lg">Additional Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div><label class="block text-sm font-medium mb-1">Physical Description <span class="text-slate-400 text-xs">(Appearance)</span></label><textarea [(ngModel)]="newChar.physicalDescription" rows="2" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                          <div><label class="block text-sm font-medium mb-1">Home <span class="text-slate-400 text-xs">(Where they live)</span></label><textarea [(ngModel)]="newChar.home" rows="2" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="animate-fade-in space-y-6">
+                      <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                        <h3 class="font-bold text-lg">Advanced Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block text-sm font-medium mb-1">Physical Description</label><textarea [(ngModel)]="newChar.physicalDescription" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                            <div><label class="block text-sm font-medium mb-1">Home</label><textarea [(ngModel)]="newChar.home" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                            <div><label class="block text-sm font-medium mb-1">Default World</label><select [(ngModel)]="newChar.defaultWorldId" class="w-full bg-midnight p-2 rounded-lg border border-slate-700">@for(world of store.worlds(); track world.id){<option [value]="world.id">{{world.name}}</option>}</select></div>
+                            <div><label class="block text-sm font-medium mb-1">Default Chat Style</label><select [(ngModel)]="newChar.defaultStyleId" class="w-full bg-midnight p-2 rounded-lg border border-slate-700">@for(style of store.styles(); track style.id){<option [value]="style.id">{{style.name}}</option>}</select></div>
+                            <div><label class="block text-sm font-medium mb-1">Likes <span class="text-xs text-slate-500">(comma-separated)</span></label><input [(ngModel)]="newCharLikes" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                            <div><label class="block text-sm font-medium mb-1">Dislikes <span class="text-xs text-slate-500">(comma-separated)</span></label><input [(ngModel)]="newCharDislikes" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                            <label class="flex items-center justify-between gap-2 bg-midnight p-3 rounded-lg border border-slate-700 cursor-pointer md:col-span-2">
+                              <div>
+                                  <span class="font-bold">Mortal</span>
+                                  <p class="text-xs text-slate-400">If enabled, this character can be harmed or killed, adding realism and consequence to stories.</p>
+                              </div>
+                              <input type="checkbox" [(ngModel)]="newChar.isMortal" class="toggle-checkbox">
+                            </label>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  <!-- Save button -->
+                  <div class="flex justify-end pt-4"><button (click)="saveChar()" [disabled]="isSaving() || !newChar.name || !newChar.description" class="px-8 py-3 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Create Character</button></div>
+                </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('create-world') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                <header class="mb-6">
+                  <button (click)="navigateTo('create')" class="text-brand-400 font-bold mb-4">&larr; Back to Creation Hub</button>
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h1 class="text-3xl font-bold text-white">World Creator</h1>
+                      <p class="text-slate-400">Forge the realm for your next great story.</p>
+                    </div>
+                     <button (click)="openAiAssist('world')" class="flex items-center gap-2 px-4 py-2 bg-purple-600/20 text-purple-300 rounded-lg font-bold">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M12.97.23,8.02.13,3.03.23a2.5,2.5,0,0,0-2.3,2.3L.63,8l.1,4.77a2.5,2.5,0,0,0,2.3,2.3l4.95.1,4.95-.1a2.5,2.5,0,0,0,2.3-2.3L15.37,8l-.1-4.77a2.5,2.5,0,0,0-2.3-2.3ZM8,12.5a4.5,4.5,0,1,1,4.5-4.5A4.5,4.5,0,0,1,8,12.5Z"/></svg>
+                      <span>Quick Start AI</span>
+                    </button>
+                  </div>
+                </header>
+
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                      <h3 class="font-bold text-lg">Basic Info</h3>
+                      <div><label class="block text-sm font-medium mb-1">World Name *</label><input [(ngModel)]="newWorld.name" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                      <div><label class="block text-sm font-medium mb-1">Description *</label><textarea [(ngModel)]="newWorld.description" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="block text-sm font-medium mb-1">Climate</label><input [(ngModel)]="newWorld.climate" placeholder="e.g., Tropical, Arctic" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                        <div><label class="block text-sm font-medium mb-1">Technology Level</label>
+                          <select [(ngModel)]="newWorld.technologyLevel" class="w-full bg-midnight p-2 rounded-lg border border-slate-700">
+                            <option>Stone Age</option><option>Medieval</option><option>Industrial</option><option>Modern</option><option>Futuristic</option><option>Mixed</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                     <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                      <h3 class="font-bold text-lg">Physical Rules</h3>
+                       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <label class="flex items-center justify-between gap-2 bg-midnight p-3 rounded-lg border border-slate-700 cursor-pointer"><span class="font-bold text-sm">Permanent Death</span><input type="checkbox" [(ngModel)]="newWorld.physicalRules.deathIsPermanent" class="toggle-checkbox"></label>
+                          <label class="flex items-center justify-between gap-2 bg-midnight p-3 rounded-lg border border-slate-700 cursor-pointer"><span class="font-bold text-sm">Needs Food & Water</span><input type="checkbox" [(ngModel)]="newWorld.physicalRules.needsFoodAndWater" class="toggle-checkbox"></label>
+                          <label class="flex items-center justify-between gap-2 bg-midnight p-3 rounded-lg border border-slate-700 cursor-pointer"><span class="font-bold text-sm">Teleportation Possible</span><input type="checkbox" [(ngModel)]="newWorld.physicalRules.teleportation" class="toggle-checkbox"></label>
+                          <label class="flex items-center justify-between gap-2 bg-midnight p-3 rounded-lg border border-slate-700 cursor-pointer"><span class="font-bold text-sm">Weather Affects Movement</span><input type="checkbox" [(ngModel)]="newWorld.physicalRules.weatherEffectsMovement" class="toggle-checkbox"></label>
+                       </div>
+                    </div>
+
+                    @defer (on viewport) {
+                      <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                        <h3 class="font-bold text-lg">Lore & Magic</h3>
+                        <div class="relative"><label class="block text-sm font-medium mb-1">Lore / History</label><textarea [(ngModel)]="newWorld.lore" rows="5" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                        <div class="relative"><label class="block text-sm font-medium mb-1">Magic System</label><textarea [(ngModel)]="newWorld.magicSystem" rows="4" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                      </div>
+                    } @placeholder {
+                      <div class="w-full h-64 bg-surface rounded-xl border border-slate-800 animate-pulse"></div>
+                    }
+
+                    <div class="flex justify-end pt-4"><button (click)="saveWorld()" [disabled]="isSaving() || !newWorld.name || !newWorld.description" class="px-8 py-3 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Create World</button></div>
+                </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case('create-style') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                <header class="mb-6">
+                  <button (click)="navigateTo('create')" class="text-brand-400 font-bold mb-4">&larr; Back to Creation Hub</button>
+                  <h1 class="text-3xl font-bold text-white">Style Creator</h1>
+                  <p class="text-slate-400">Define a unique way of speaking for your characters.</p>
+                </header>
+                <div class="max-w-2xl mx-auto space-y-6">
+                    <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                        <div><label class="block text-sm font-medium mb-1">Style Name *</label><input [(ngModel)]="newStyle.name" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                        <div><label class="block text-sm font-medium mb-1">Description *</label><textarea [(ngModel)]="newStyle.description" rows="2" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div><label class="block text-sm font-medium mb-1">Tone</label><input [(ngModel)]="newStyle.tone" placeholder="e.g., Formal, Cheerful, Sarcastic" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                          <div><label class="block text-sm font-medium mb-1">Speech Pattern / Quirk</label><input [(ngModel)]="newStyle.speechPattern" placeholder="e.g., Speaks in rhymes, repeats a catchphrase" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                          <div><label class="block text-sm font-medium mb-1">Sentence Length</label><select [(ngModel)]="newStyle.sentenceLength" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"><option>Short</option><option>Medium</option><option>Long</option></select></div>
+                          <div><label class="block text-sm font-medium mb-1">Emoji Usage</label><select [(ngModel)]="newStyle.emojiUsage" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"><option>None</option><option>Low</option><option>High</option></select></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-4"><button (click)="saveStyle()" [disabled]="isSaving() || !newStyle.name || !newStyle.description" class="px-8 py-3 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Create Style</button></div>
+                </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case('create-universe') {
+            @defer(on viewport) {
+               <div class="p-4 animate-fade-in">
+                <header class="mb-6">
+                  <button (click)="navigateTo('create')" class="text-brand-400 font-bold mb-4">&larr; Back to Creation Hub</button>
+                  <h1 class="text-3xl font-bold text-white">Universe Creator</h1>
+                  <p class="text-slate-400">Weave your worlds together into a larger tapestry.</p>
+                </header>
+                <div class="max-w-2xl mx-auto space-y-6">
+                  <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                      <div><label class="block text-sm font-medium mb-1">Universe Name *</label><input [(ngModel)]="newUniverse.name" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                      <div><label class="block text-sm font-medium mb-1">Description *</label><textarea [(ngModel)]="newUniverse.description" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                      <div><label class="block text-sm font-medium mb-1">Overarching Theme</label><input [(ngModel)]="newUniverse.overarchingTheme" placeholder="e.g., Cosmic Horror, High Fantasy, Cyberpunk" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                      <div><label class="block text-sm font-medium mb-1">Select Worlds *</label>
+                        <div class="max-h-48 overflow-y-auto space-y-2 p-2 bg-midnight rounded-lg border border-slate-700">
+                           @for(world of store.worlds(); track world.id) {
+                            <label class="flex items-center gap-3 p-2 rounded-md hover:bg-slate-800 cursor-pointer">
+                              <input type="checkbox" [checked]="newUniverse.worldIds.includes(world.id)" (change)="toggleWorldSelection(world.id)" class="w-4 h-4 text-brand-600 bg-gray-700 border-gray-600 rounded focus:ring-brand-500">
+                              <span>{{ world.name }}</span>
+                            </label>
+                           } @empty { <p class="text-slate-500 text-center text-sm p-4">You need to create some worlds first!</p> }
+                        </div>
+                      </div>
+                  </div>
+                  <div class="flex justify-end pt-4"><button (click)="saveUniverse()" [disabled]="isSaving() || !newUniverse.name || !newUniverse.description || newUniverse.worldIds.length === 0" class="px-8 py-3 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Create Universe</button></div>
+                </div>
+               </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case('create-game') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                <header class="mb-6">
+                  <button (click)="navigateTo('create')" class="text-brand-400 font-bold mb-4">&larr; Back to Creation Hub</button>
+                  <div class="flex items-start justify-between">
+                      <div>
+                          <h1 class="text-3xl font-bold text-white">Game Creator</h1>
+                          <p class="text-slate-400">Design a structured adventure with objectives.</p>
+                      </div>
+                  </div>
+                </header>
+                <div class="max-w-2xl mx-auto space-y-6">
+                  <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                    <div><label class="block text-sm font-medium mb-1">Game Name *</label><input [(ngModel)]="newGame.name" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                    <div><label class="block text-sm font-medium mb-1">Description *</label><textarea [(ngModel)]="newGame.description" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div><label class="block text-sm font-medium mb-1">Genre</label><select [(ngModel)]="newGame.genre" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"><option>RPG</option><option>Slice of Life</option><option>Sandbox</option><option>Adventure</option><option>Open World</option></select></div>
+                      <div><label class="block text-sm font-medium mb-1">World *</label><select [(ngModel)]="newGame.worldId" class="w-full bg-midnight p-2 rounded-lg border border-slate-700">@for(world of store.worlds(); track world.id){<option [value]="world.id">{{world.name}}</option>}</select></div>
+                    </div>
+                    <div class="relative">
+                      <label class="block text-sm font-medium mb-1">Main Objective & Rules</label>
+                      <textarea [(ngModel)]="newGame.objective" rows="2" placeholder="Main Objective..." class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea>
+                      <textarea [(ngModel)]="newGame.rules" rows="3" placeholder="Game Rules..." class="w-full bg-midnight p-2 mt-2 rounded-lg border border-slate-700"></textarea>
+                      <button (click)="generateAiDetails('game')" [disabled]="isGeneratingDetails() === 'game'" class="absolute top-0 right-0 mt-1 mr-1 flex items-center gap-2 px-3 py-1 bg-purple-600/20 text-purple-300 rounded-md font-bold text-xs">
+                          @if(isGeneratingDetails() === 'game') { <span>Generating...</span> } @else { <span>Generate w/ AI</span> }
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex justify-end pt-4"><button (click)="saveGame()" [disabled]="isSaving() || !newGame.name || !newGame.description || !newGame.worldId" class="px-8 py-3 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Create Game</button></div>
+                </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+          @case('create-scenario') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                <header class="mb-6">
+                  <button (click)="navigateTo('create')" class="text-brand-400 font-bold mb-4">&larr; Back to Creation Hub</button>
+                  <h1 class="text-3xl font-bold text-white">Scenario Creator</h1>
+                  <p class="text-slate-400">Craft a specific starting point for a story.</p>
+                </header>
+                <div class="max-w-2xl mx-auto space-y-6">
+                  <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                    <div><label class="block text-sm font-medium mb-1">Scenario Title *</label><input [(ngModel)]="newScenario.title" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                    <div><label class="block text-sm font-medium mb-1">Description *</label><textarea [(ngModel)]="newScenario.description" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea></div>
+                    <div><label class="block text-sm font-medium mb-1">Starting Character *</label><select [(ngModel)]="newScenario.characterId" class="w-full bg-midnight p-2 rounded-lg border border-slate-700">@for(char of myCharacters(); track char.id){<option [value]="char.id">{{char.name}}</option>}</select></div>
+                    <div class="relative">
+                      <label class="block text-sm font-medium mb-1">Starting Message *</label>
+                      <textarea [(ngModel)]="newScenario.startingMessage" rows="4" placeholder="The first message the character will send to the user." class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea>
+                      <button (click)="generateAiDetails('scenario')" [disabled]="isGeneratingDetails() === 'scenario'" class="absolute top-0 right-0 mt-1 mr-1 flex items-center gap-2 px-3 py-1 bg-purple-600/20 text-purple-300 rounded-md font-bold text-xs">
+                          @if(isGeneratingDetails() === 'scenario') { <span>Generating...</span> } @else { <span>Generate w/ AI</span> }
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex justify-end pt-4"><button (click)="saveScenario()" [disabled]="isSaving() || !newScenario.title || !newScenario.characterId || !newScenario.startingMessage" class="px-8 py-3 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Create Scenario</button></div>
+                </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('persona') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                  <header class="mb-6">
+                      <button (click)="navigateTo('profile')" class="text-brand-400 font-bold mb-4">&larr; Back to Profile</button>
+                      <h1 class="text-3xl font-bold text-white">Edit Persona</h1>
+                      <p class="text-slate-400">This is how the AI sees you.</p>
+                  </header>
+                  <div class="max-w-2xl mx-auto space-y-6">
+                      <div class="bg-surface p-6 rounded-xl border border-slate-800 space-y-4">
+                          <div class="flex flex-col items-center gap-4">
+                              <img [ngSrc]="editablePersona.avatarUrl" width="96" height="96" class="w-24 h-24 rounded-full object-cover ring-2 ring-slate-700" alt="Persona avatar">
+                              <div class="flex gap-2">
+                                  <input type="file" (change)="handleAvatarUpload($event, 'persona')" class="hidden" #personaAvatarUpload>
+                                  <button (click)="personaAvatarUpload.click()" class="bg-slate-700/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">Upload</button>
+                                  <button (click)="generatePersonaAvatar()" [disabled]="isGeneratingPersonaAvatar() || !editablePersona.description.trim()" class="bg-slate-700/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50">
+                                      @if(isGeneratingPersonaAvatar()) { <span>Generating...</span> } @else { <span>Generate w/ AI</span> }
+                                  </button>
+                              </div>
+                          </div>
+                          <div class="grid md:grid-cols-3 gap-4">
+                              <div><label class="font-bold text-sm">Name *</label><input [(ngModel)]="editablePersona.name" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></div>
+                              <div><label class="font-bold text-sm">Gender</label><input [(ngModel)]="editablePersona.gender" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></div>
+                              <div><label class="font-bold text-sm">Age</label><input [(ngModel)]="editablePersona.age" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></div>
+                          </div>
+                          <div><label class="font-bold text-sm">Description *</label><textarea [(ngModel)]="editablePersona.description" rows="4" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></textarea></div>
+                      </div>
+                      <div class="flex justify-end pt-4"><button (click)="savePersona()" [disabled]="isSaving() || !editablePersona.name || !editablePersona.description" class="px-8 py-3 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Save Persona</button></div>
+                  </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('worlds') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                  <header class="mb-6">
+                      <button (click)="navigateTo('profile')" class="text-brand-400 font-bold mb-4">&larr; Back to Profile</button>
+                      <h1 class="text-3xl font-bold text-white">My Worlds</h1>
+                      <p class="text-slate-400">Manage your created worlds.</p>
+                  </header>
+                  <div class="space-y-3">
+                      @for(world of store.worlds(); track world.id) {
+                        <div class="bg-surface p-4 rounded-lg border border-slate-800 flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-lg">{{world.name}}</h3>
+                                <p class="text-sm text-slate-400 mt-1">{{world.description}}</p>
+                            </div>
+                            <button (click)="deleteWorld(world.id)" class="bg-red-600/80 hover:bg-red-600 text-white rounded-full p-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg></button>
+                        </div>
+                      } @empty { <p class="text-center text-slate-500 py-8">You haven't created any worlds.</p> }
+                  </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('styles') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                  <header class="mb-6">
+                      <button (click)="navigateTo('profile')" class="text-brand-400 font-bold mb-4">&larr; Back to Profile</button>
+                      <h1 class="text-3xl font-bold text-white">My Chat Styles</h1>
+                      <p class="text-slate-400">Manage your created styles.</p>
+                  </header>
+                  <div class="space-y-3">
+                      @for(style of store.styles(); track style.id) {
+                        <div class="bg-surface p-4 rounded-lg border border-slate-800 flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-lg">{{style.name}}</h3>
+                                <p class="text-sm text-slate-400 mt-1">{{style.description}}</p>
+                            </div>
+                            <button (click)="deleteStyle(style.id)" class="bg-red-600/80 hover:bg-red-600 text-white rounded-full p-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg></button>
+                        </div>
+                      } @empty { <p class="text-center text-slate-500 py-8">You haven't created any styles.</p> }
+                  </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('universes') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                  <header class="mb-6">
+                      <button (click)="navigateTo('profile')" class="text-brand-400 font-bold mb-4">&larr; Back to Profile</button>
+                      <h1 class="text-3xl font-bold text-white">My Universes</h1>
+                      <p class="text-slate-400">Manage your created universes.</p>
+                  </header>
+                  <div class="space-y-3">
+                      @for(universe of store.universes(); track universe.id) {
+                        <div class="bg-surface p-4 rounded-lg border border-slate-800">
+                            <div class="flex justify-between items-start">
+                              <div>
+                                  <h3 class="font-bold text-lg">{{universe.name}}</h3>
+                                  <p class="text-sm text-slate-400 mt-1">{{universe.description}}</p>
+                              </div>
+                              <button (click)="deleteUniverse(universe.id)" class="bg-red-600/80 hover:bg-red-600 text-white rounded-full p-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg></button>
+                            </div>
+                            <div class="mt-4">
+                                <button (click)="checkCoherence(universe)" [disabled]="isCheckingCoherence() === universe.id" class="px-4 py-2 text-sm bg-blue-600/50 rounded-lg font-bold">
+                                  @if (isCheckingCoherence() === universe.id) { <span>Checking...</span> } @else { <span>Check Coherence</span> }
+                                </button>
+                                @if(lastCheckedUniverseId() === universe.id) {
+                                  @if(coherenceCheckResult(); as result) {
+                                      <div class="mt-2 p-3 bg-midnight rounded-md">
+                                          <h4 class="font-bold" [class]="result.makesSense ? 'text-green-400' : 'text-red-400'">{{ result.title }}</h4>
+                                          <p class="text-xs text-slate-400">{{ result.reasoning }}</p>
+                                      </div>
+                                  }
+                                  @if(coherenceCheckError()) {
+                                     <p class="text-red-400 text-sm mt-2">{{coherenceCheckError()}}</p>
+                                  }
+                                }
+                            </div>
+                        </div>
+                      } @empty { <p class="text-center text-slate-500 py-8">You haven't created any universes.</p> }
+                  </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('genius') {
+            @defer(on viewport) {
+              <div class="p-4 animate-fade-in">
+                  <header class="mb-6">
+                      <button (click)="navigateTo('home')" class="text-brand-400 font-bold mb-4">&larr; Back to Discover</button>
+                      <h1 class="text-3xl font-bold text-white">Genius Mode</h1>
+                      <p class="text-slate-400">Ask a powerful AI assistant anything.</p>
+                  </header>
+                  <div class="max-w-2xl mx-auto space-y-4">
+                      <textarea [(ngModel)]="geniusQueryText" rows="4" class="w-full bg-surface p-3 rounded-lg border border-slate-700"></textarea>
+                      <button (click)="askGenius()" [disabled]="isThinkingGenius()" class="w-full py-3 bg-brand-600 rounded-lg font-bold">Ask Genius</button>
+                      @if(isThinkingGenius()) {
+                        <p>Thinking...</p>
+                      }
+                      @if(geniusResponse()) {
+                        <div class="bg-surface p-4 rounded-lg border border-slate-700 whitespace-pre-wrap">{{geniusResponse()}}</div>
+                      }
+                      @if(geniusError()) {
+                        <p class="text-red-400">{{geniusError()}}</p>
+                      }
+                  </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('idea-lab') {
+            @defer(on viewport) {
+              <div class="p-4 space-y-4 animate-fade-in">
+                <header>
+                  <button (click)="navigateTo('profile')" class="text-brand-400 font-bold mb-4">&larr; Back to Profile</button>
+                  <h1 class="text-3xl font-bold text-white">Idea Lab</h1>
+                  <p class="text-slate-400">Suggest new features and vote on community ideas.</p>
+                </header>
+                 <div class="flex gap-1 p-1 bg-surface rounded-xl border border-slate-800 text-sm">
+                  <button (click)="ideaLabView.set('wishlist')" [class]="ideaLabView() === 'wishlist' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Wishlist</button>
+                  <button (click)="ideaLabView.set('my-ideas')" [class]="ideaLabView() === 'my-ideas' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">My Ideas</button>
+                </div>
+                @if(ideaLabView() === 'wishlist') {
+                  <div class="space-y-3">
+                      @for(idea of approvedIdeas(); track idea.id) {
+                          <div class="bg-surface p-4 rounded-lg border border-slate-800 flex items-start gap-4">
+                              <button (click)="upvoteIdea(idea.id)" class="flex flex-col items-center p-2 rounded-md bg-slate-800 hover:bg-slate-700">
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/></svg>
+                                  <span class="font-bold">{{idea.upvotes}}</span>
+                              </button>
+                              <p>{{idea.text}}</p>
+                          </div>
+                      } @empty { <p class="text-center text-slate-500 py-8">No approved ideas yet.</p> }
+                  </div>
+                } @else {
+                    <div class="bg-surface p-4 rounded-xl border border-slate-800 space-y-4">
+                      <h3 class="font-bold text-lg">Suggest a Feature</h3>
+                      <textarea [ngModel]="newIdeaText()" (ngModelChange)="newIdeaText.set($event)" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea>
+                      <button (click)="submitIdea()" [disabled]="isSubmittingIdea() || !newIdeaText()" class="w-full py-2 bg-brand-600 rounded-lg font-bold">Submit Idea</button>
+                       @if (ideaSubmissionResult(); as result) {
+                          <div class="p-3 rounded-lg" [class]="result.approval ? 'bg-green-500/10' : 'bg-red-500/10'">
+                              <p [class]="result.approval ? 'text-green-400' : 'text-red-400'">{{ result.reasoning }}</p>
+                          </div>
+                       }
+                    </div>
+                     <div class="space-y-3 mt-4">
+                      <h3 class="font-bold text-lg">My Submissions</h3>
+                       @for(idea of myIdeas(); track idea.id) {
+                          <div class="bg-surface p-4 rounded-lg border border-slate-800">
+                            <p>{{idea.text}}</p>
+                            <p [class]="idea.status === 'approved' ? 'text-green-400' : 'text-red-400'">Status: {{idea.status}}</p>
+                            <p class="text-xs text-slate-400">{{idea.reasoning}}</p>
+                          </div>
+                      } @empty { <p class="text-center text-slate-500 py-8">You haven't submitted any ideas.</p> }
+                    </div>
+                }
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+           @case ('academy') {
+            @defer(on viewport) {
+              <div class="p-4 space-y-6 animate-fade-in">
+                <header>
+                  <button (click)="navigateTo('profile')" class="text-brand-400 font-bold mb-4">&larr; Back to Profile</button>
+                  <h1 class="text-3xl font-bold text-white">Academy</h1>
+                  <p class="text-slate-400">Learn how to master Roleplay-Verse.</p>
+                </header>
+                <div class="space-y-6">
+                  @for(category of academyCategories(); track category.name) {
+                    <div>
+                      <h2 class="text-xl font-bold mb-3">{{category.name}}</h2>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @for(tut of category.tutorials; track tut.id) {
+                          <button (click)="selectedTutorial.set(tut)" class="bg-surface p-4 rounded-lg border border-slate-800 hover:border-brand-500 text-left transition-colors">
+                            <h3 class="font-bold">{{tut.title}}</h3>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            } @placeholder { <div class="w-full h-full bg-midnight flex items-center justify-center"><div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div> }
+          }
+        }
+      </main>
+      <nav class="fixed bottom-0 left-0 right-0 bg-surface/90 backdrop-blur-xl border-t border-white/10 flex justify-around">
+        <button (click)="navigateTo('home')" [class]="bottomNavBtnClass('home')" aria-label="Home"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z"/><path d="m8 3.293 6 6V13.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V9.293z"/></svg></button>
+        <button (click)="navigateTo('adventures')" [class]="bottomNavBtnClass('adventures')" aria-label="Adventures"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/></svg></button>
+        <button (click)="navigateTo('create')" [class]="bottomNavBtnClass('create')" aria-label="Create"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg></button>
+        <button (click)="navigateTo('chats')" [class]="bottomNavBtnClass('chats')" aria-label="Chats"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.5a1 1 0 0 0-.8.4l-1.9 2.533a.5.5 0 0 1-.8 0L5.3 12.4a1 1 0 0 0-.8-.4H2a2 2 0 0 1-2-2z"/></svg></button>
+        <button (click)="navigateTo('profile')" [class]="bottomNavBtnClass('profile')" aria-label="Profile"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/><path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1v-1c-1.11 0-2.02-.416-2.733-1.115C10.45 12.33 9.204 12 8 12s-2.45.33-3.267.885C3.92 13.584 3.01 14 2 14v1a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/></svg></button>
+      </nav>
+    </div>
+  }
+}
+
+<!-- AI Assist Modal -->
+@if(isAiAssistModalOpen(); as type) {
+  <div class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fade-in" (click)="isAiAssistModalOpen.set(null)">
+    <div class="bg-surface w-full max-w-md rounded-2xl p-6 border border-slate-700 space-y-4 animate-slide-up" (click)="$event.stopPropagation()">
+      <h2 class="text-xl font-bold">AI Quick Start: Create {{ type }}</h2>
+      <p class="text-sm text-slate-400">Describe the {{ type }} you want to create, and the AI will fill in the details.</p>
+      <textarea [ngModel]="aiAssistPrompt()" (ngModelChange)="aiAssistPrompt.set($event)" rows="4" class="w-full bg-midnight p-2 rounded-lg border border-slate-700" placeholder="e.g., A grumpy but kind-hearted blacksmith..."></textarea>
+      <button (click)="generateQuickStart()" [disabled]="!aiAssistPrompt() || isGeneratingQuickStart()" class="w-full py-2 bg-brand-600 rounded-lg font-bold">Generate</button>
+      @if (quickStartResult()) {
+        <button (click)="applyQuickStart()" class="w-full py-2 bg-green-600 rounded-lg font-bold">Apply Details</button>
+      }
+      @if (quickStartError()) { <p class="text-red-400 text-sm">{{quickStartError()}}</p> }
+    </div>
+  </div>
+}
+
+<!-- Tutorial Modal -->
+@if(selectedTutorial(); as tutorial) {
+  <div class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fade-in" [class.backdrop-blur-sm]="store.user()?.settings.enableBlurEffects" (click)="selectedTutorial.set(null)">
+    <div class="bg-surface w-full max-w-lg rounded-2xl p-6 border border-slate-700 flex flex-col animate-slide-up">
+      <header class="flex items-start justify-between gap-4 mb-4">
+        <h2 class="text-2xl font-bold">{{ tutorial.title }}</h2>
+         <button (click)="readTutorialAloud(tutorial.content)" [class.text-brand-400]="isReadingTutorial()" class="p-2 -mr-2 rounded-full hover:bg-slate-700 transition-colors" [attr.aria-label]="isReadingTutorial() ? 'Stop reading' : 'Read aloud'">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+      </header>
+      <div class="prose prose-invert max-w-none text-slate-300 flex-1 overflow-y-auto pr-2 max-h-[60vh]">
+        <div [innerHTML]="tutorial.content | safeHtml"></div>
+      </div>
+       <button (click)="selectedTutorial.set(null)" class="w-full py-3 mt-4 bg-brand-600 rounded-lg font-bold">Got it!</button>
+    </div>
+  </div>
+}

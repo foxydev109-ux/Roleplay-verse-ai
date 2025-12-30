@@ -1,0 +1,304 @@
+<!-- Edit Profile Modal -->
+@if (isEditingProfile()) {
+  <div class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fade-in" [class.backdrop-blur-sm]="store.user()?.settings.enableBlurEffects" (click)="isEditingProfile.set(false)">
+    <div class="bg-surface w-full max-w-lg rounded-2xl p-6 border border-slate-700 flex flex-col animate-slide-up" (click)="$event.stopPropagation()">
+      <h2 class="text-xl font-bold">Edit Profile</h2>
+      <div class="space-y-4 flex-1 overflow-y-auto pr-2 max-h-[60vh]">
+        <div class="flex items-center gap-4">
+            <img [ngSrc]="editableUser.avatarUrl" width="72" height="72" class="w-18 h-18 rounded-full object-cover" [alt]="editableUser.displayName + ' avatar'">
+            <div>
+                <input type="file" (change)="handleAvatarUpload($event)" class="hidden" #userAvatarUpload>
+                <button (click)="userAvatarUpload.click()" class="bg-slate-700/80 hover:bg-slate-700 px-4 py-2 rounded-lg text-sm font-bold">Change Avatar</button>
+                <p class="text-xs text-slate-500 mt-2">Upload a new photo.</p>
+            </div>
+        </div>
+        <div><label class="block text-sm font-medium mb-1">Display Name</label><input [(ngModel)]="editableUser.displayName" class="w-full bg-midnight p-3 rounded-lg border border-slate-700"></div>
+        <div><label class="block text-sm font-medium mb-1">Bio</label><textarea [(ngModel)]="editableUser.bio" rows="3" class="w-full bg-midnight p-3 rounded-lg border border-slate-700"></textarea></div>
+        <div><label class="block text-sm font-medium mb-1">Favorite Genre</label><input [(ngModel)]="editableUser.favoriteGenre" class="w-full bg-midnight p-3 rounded-lg border border-slate-700"></div>
+        <div><label class="block text-sm font-medium mb-1">Roleplaying Style</label><input [(ngModel)]="editableUser.roleplayingStyle" class="w-full bg-midnight p-3 rounded-lg border border-slate-700"></div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Profile Tags</label>
+          <div class="space-y-3">
+            @for(cat of userSelectableTagCategories; track cat) {
+              <div>
+                <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">{{cat}}</h4>
+                <div class="flex flex-wrap gap-2">
+                  @for(tag of tagCategories[cat]; track tag) {
+                    <button (click)="toggleTag(tag)" [class]="selectedTags().includes(tag) ? 'bg-brand-500 text-white ring-brand-400' : 'bg-midnight hover:bg-slate-800 text-slate-300 ring-slate-700'" class="px-3 py-1.5 text-xs font-semibold rounded-full ring-1 transition-colors">
+                      {{tag}}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Featured Character</label>
+          <select [(ngModel)]="editableUser.featuredCharacterId" class="w-full bg-midnight p-3 rounded-lg border border-slate-700">
+            <option [ngValue]="null">None</option>
+            @for(char of myCharacters(); track char.id) { <option [value]="char.id">{{char.name}}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-3 pt-4 mt-4 border-t border-slate-700">
+          <button (click)="isEditingProfile.set(false)" class="flex-1 py-3 bg-slate-700 rounded-lg font-bold">Cancel</button>
+          <button (click)="saveProfile()" class="flex-1 py-3 bg-brand-600 rounded-lg font-bold">Save Changes</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Age Tier Modal -->
+@if(isEditingAgeTier()) {
+  <div class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fade-in" [class.backdrop-blur-sm]="store.user()?.settings.enableBlurEffects" (click)="isEditingAgeTier.set(false)">
+    <div class="bg-surface w-full max-w-md rounded-2xl p-6 border border-slate-700 space-y-4 animate-slide-up" (click)="$event.stopPropagation()">
+      <h2 class="text-xl font-bold">Change Age Tier</h2>
+      <p class="text-sm text-slate-400">Updating your age tier unlocks new content options. You can only move to a higher tier.</p>
+      <div class="space-y-3">
+        @for(tier of availableAgeTiers(); track tier) {
+          <button (click)="updateAgeTier(tier)" class="w-full text-left bg-midnight p-3 rounded-lg border border-slate-700 hover:border-brand-500 transition-colors">
+            <h3 class="font-bold text-brand-400">Move to {{tier}}</h3>
+            <p class="text-xs text-slate-400">{{ageTiersInfo[tier]?.unlocks}}</p>
+          </button>
+        } @empty {
+          <p class="text-center text-slate-500 p-4">You are already at the highest available age tier.</p>
+        }
+      </div>
+       <button (click)="isEditingAgeTier.set(false)" class="w-full mt-2 py-2 bg-slate-700 rounded-lg font-bold">Cancel</button>
+    </div>
+  </div>
+}
+
+<div class="p-4 animate-fade-in space-y-6">
+  <div class="flex items-start gap-4">
+    <img [ngSrc]="store.user()?.avatarUrl || ''" width="80" height="80" class="w-20 h-20 rounded-full object-cover" [alt]="store.user()?.displayName + ' avatar'">
+    <div class="flex-1">
+      <h2 class="text-2xl font-bold flex items-center gap-2">
+        <span>{{ store.user()?.displayName }}</span>
+        @if(store.user()?.isVerified) { <svg class="w-6 h-6 text-blue-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm-1.25 17.292l-4.5-4.364 1.857-1.858 2.643 2.506 5.643-5.784 1.857 1.858-7.5 7.642z"/></svg> }
+      </h2>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-400 mt-2">
+        <span><b class="text-white">{{ formatStat(creatorStats().chats) }}</b> chats</span>
+        <span><b class="text-white">{{ formatStat(creatorStats().followers) }}</b> followers</span>
+      </div>
+    </div>
+    <button (click)="isEditingProfile.set(true); loadEditableUser()" class="bg-slate-800 h-10 px-4 rounded-lg text-sm font-bold">Edit</button>
+  </div>
+  <p class="text-slate-300 min-h-[20px]">{{ store.user()?.bio }}</p>
+
+  @if(store.user()?.tags?.length) {
+    <div class="flex flex-wrap gap-2">
+      @for(tag of store.user()?.tags; track tag) {
+        <span 
+          class="px-3 py-1 rounded-full text-xs font-semibold ring-1"
+          [class.bg-blue-500/20]="isStatusTag(tag)"
+          [class.text-blue-300]="isStatusTag(tag)"
+          [class.ring-blue-500/30]="isStatusTag(tag)"
+          [class.bg-red-500/20]="isWarningTag(tag)"
+          [class.text-red-300]="isWarningTag(tag)"
+          [class.ring-red-500/30]="isWarningTag(tag)"
+          [class.bg-pink-500/20]="isEmoteTag(tag)"
+          [class.text-pink-300]="isEmoteTag(tag)"
+          [class.ring-pink-500/30]="isEmoteTag(tag)"
+          [class.bg-surface]="!isStatusTag(tag) && !isWarningTag(tag) && !isEmoteTag(tag)"
+          [class.text-slate-300]="!isStatusTag(tag) && !isWarningTag(tag) && !isEmoteTag(tag)"
+          [class.ring-slate-700]="!isStatusTag(tag) && !isWarningTag(tag) && !isEmoteTag(tag)"
+        >{{ tag }}</span>
+      }
+    </div>
+  }
+  
+  <div class="flex gap-1 p-1 bg-surface rounded-xl border border-slate-800 text-sm">
+      <button (click)="profileView.set('creations')" [class]="profileView() === 'creations' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">My Creations</button>
+      <button (click)="profileView.set('settings')" [class]="profileView() === 'settings' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Settings</button>
+      <button (click)="profileView.set('data')" [class]="profileView() === 'data' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Data</button>
+      <button (click)="profileView.set('accessibility')" [class]="profileView() === 'accessibility' ? 'bg-brand-500 text-white' : 'hover:bg-slate-800'" class="flex-1 py-2 rounded-lg font-bold transition-colors">Access</button>
+  </div>
+
+  @switch (profileView()) {
+    @case ('creations') {
+      @defer {
+        <div class="space-y-6 animate-fade-in">
+          @if(store.user(); as user) {
+            @if(user.persona; as persona) {
+              <div>
+                <h2 class="text-xl font-bold mb-2">My Persona</h2>
+                 <div class="bg-surface p-4 rounded-lg border border-slate-800 flex items-center gap-4">
+                  <img [ngSrc]="persona.avatarUrl" width="64" height="64" alt="Persona avatar" class="w-16 h-16 rounded-full object-cover">
+                  <div class="flex-1">
+                    <h3 class="font-bold text-lg">{{ persona.name }}</h3>
+                    <p class="text-xs text-slate-400">{{persona.age}}, {{persona.gender}}</p>
+                    <p class="text-sm text-slate-300 mt-1 truncate">{{ persona.description }}</p>
+                  </div>
+                  <button (click)="navigateTo.emit('persona')" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg text-sm font-bold">Edit</button>
+                </div>
+              </div>
+            }
+          }
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <button (click)="navigateTo.emit('worlds')" class="bg-surface p-4 rounded-lg flex flex-col items-center gap-2 border border-slate-800 hover:border-slate-700 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="font-bold">Worlds</span></button>
+              <button (click)="navigateTo.emit('styles')" class="bg-surface p-4 rounded-lg flex flex-col items-center gap-2 border border-slate-800 hover:border-slate-700 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span class="font-bold">Styles</span></button>
+              <button (click)="navigateTo.emit('universes')" class="bg-surface p-4 rounded-lg flex flex-col items-center gap-2 border border-slate-800 hover:border-slate-700 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 2.5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5zM6.5 16.5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5zM17.5 16.5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5zM6.5 2.5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5zM5 7.5h14M5 16.5h14M7.5 5v14M16.5 5v14"/></svg><span class="font-bold">Universes</span></button>
+              <button (click)="navigateTo.emit('idea-lab')" class="bg-surface p-4 rounded-lg flex flex-col items-center gap-2 border border-slate-800 hover:border-slate-700 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 7v5l3 3"/></svg><span class="font-bold">Idea Lab</span></button>
+              <button (click)="navigateTo.emit('academy')" class="bg-surface p-4 rounded-lg flex flex-col items-center gap-2 border border-slate-800 hover:border-slate-700 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 10v6M2 10v6M12 2v10.5M12 22v-1.5M4 12.5C4 15 2 16 2 16"/><path d="M20 12.5c0 2.5 2 3.5 2 3.5"/><path d="M4 11V9c0-3.9 3.1-7 7-7h2c3.9 0 7 3.1 7 7v2"/><path d="M12 12.5a2.5 2.5 0 0 0-2.5-2.5c-3 0-2.5 2.5-2.5 2.5s.5 2.5 2.5 2.5a2.5 2.5 0 0 0 2.5-2.5zM12 12.5a2.5 2.5 0 0 1 2.5-2.5c3 0 2.5 2.5 2.5 2.5s-.5 2.5-2.5 2.5a2.5 2.5 0 0 1-2.5-2.5z"/></svg><span class="font-bold">Academy</span></button>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold mb-4">My Characters</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+              @for(char of myCharacters(); track char.id) {
+                <div class="group relative">
+                  <div (click)="navigateTo.emit('create-character')" class="cursor-pointer">
+                    <img [ngSrc]="char.avatarUrl" width="200" height="200" [alt]="char.name + ' avatar'" class="w-full aspect-square object-cover rounded-xl">
+                    <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent rounded-b-xl">
+                      <h3 class="font-bold text-white truncate">{{char.name}}</h3>
+                      <span [class.bg-green-500]="char.isPublic" [class.bg-slate-500]="!char.isPublic" class="text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full absolute top-2 left-2">{{ char.isPublic ? 'PUBLIC' : 'PRIVATE' }}</span>
+                    </div>
+                  </div>
+                  <button (click)="deleteCharacter(char.id)" class="absolute top-2 right-2 bg-red-600/80 hover:bg-red-600 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Delete character">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
+                  </button>
+                </div>
+              } @empty {
+                <div class="col-span-full p-8 text-center bg-surface rounded-xl border-2 border-dashed border-slate-700 flex flex-col items-center justify-center gap-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-600"><path d="M18 8h-3a4 4 0 0 0-4 4v6"/><path d="M6 8h3a4 4 0 0 1 4 4v6"/><circle cx="12" cy="18" r="2"/></svg>
+                  <p class="text-slate-400 font-medium">You haven't created any characters yet.</p>
+                  <button (click)="navigateTo.emit('create')" class="bg-brand-600 text-white font-bold px-4 py-2 rounded-lg text-sm">Create One Now</button>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    }
+    @case ('settings') {
+      @defer {
+        <div class="animate-fade-in space-y-4">
+           @if(store.user(); as user) {
+             <div class="bg-surface p-4 rounded-xl border border-slate-800">
+                <h3 class="font-bold text-lg mb-4">General</h3>
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <label>Dark Mode</label>
+                    <div class="flex gap-1 p-1 bg-midnight rounded-lg border border-slate-700">
+                      <button (click)="updateUserSetting('theme', 'dark')" [class]="user.settings.theme === 'dark' ? 'bg-brand-500' : ''" class="px-3 py-1 text-sm font-bold rounded-md">On</button>
+                      <button (click)="updateUserSetting('theme', 'light')" [class]="user.settings.theme === 'light' ? 'bg-brand-500' : ''" class="px-3 py-1 text-sm font-bold rounded-md">Off</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <label>Color Scheme</label>
+                    <div class="flex gap-1 p-1 bg-midnight rounded-lg border border-slate-700">
+                      <button (click)="updateUserSetting('colorScheme', 'brand')" [style.background]="user.settings.colorScheme === 'brand' ? '#ec4899' : ''" class="w-8 h-8 rounded-md bg-[#ec4899]"></button>
+                      <button (click)="updateUserSetting('colorScheme', 'gold')" [style.background]="user.settings.colorScheme === 'gold' ? '#f59e0b' : ''" class="w-8 h-8 rounded-md bg-[#f59e0b]"></button>
+                      <button (click)="updateUserSetting('colorScheme', 'green')" [style.background]="user.settings.colorScheme === 'green' ? '#22c55e' : ''" class="w-8 h-8 rounded-md bg-[#22c55e]"></button>
+                      <button (click)="updateUserSetting('colorScheme', 'orange')" [style.background]="user.settings.colorScheme === 'orange' ? '#f97316' : ''" class="w-8 h-8 rounded-md bg-[#f97316]"></button>
+                    </div>
+                  </div>
+                  <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Dynamic Time of Day Theme</span><input type="checkbox" [checked]="user.settings.timeOfDayTheme" (change)="updateUserSetting('timeOfDayTheme', $event.target.checked)" class="toggle-checkbox"></label>
+                  <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Enable Blur Effects</span><input type="checkbox" [checked]="user.settings.enableBlurEffects" (change)="updateUserSetting('enableBlurEffects', $event.target.checked)" class="toggle-checkbox"></label>
+                  <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Enable Weather Effects</span><input type="checkbox" [checked]="user.settings.enableWeatherEffects" (change)="updateUserSetting('enableWeatherEffects', $event.target.checked)" class="toggle-checkbox"></label>
+                  <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Show Status Bars in Chat</span><input type="checkbox" [checked]="user.settings.showStatusBars" (change)="updateUserSetting('showStatusBars', $event.target.checked)" class="toggle-checkbox"></label>
+                </div>
+             </div>
+             <div class="bg-surface p-4 rounded-xl border border-slate-800">
+                <h3 class="font-bold text-lg mb-4">Audio</h3>
+                <div class="space-y-3">
+                  <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Music</span><input type="checkbox" [checked]="user.settings.musicEnabled" (change)="updateUserSetting('musicEnabled', $event.target.checked)" class="toggle-checkbox"></label>
+                  <div class="flex items-center gap-3"><label class="w-20">Music Vol</label><input type="range" [ngModel]="user.settings.musicVolume" (ngModelChange)="updateUserSetting('musicVolume', $event)" min="0" max="1" step="0.05" class="w-full"></div>
+                  <div class="flex items-center gap-3"><label class="w-20">Ambiance Vol</label><input type="range" [ngModel]="user.settings.ambientVolume" (ngModelChange)="updateUserSetting('ambientVolume', $event)" min="0" max="1" step="0.05" class="w-full"></div>
+                  <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">SFX</span><input type="checkbox" [checked]="user.settings.sfxEnabled" (change)="updateUserSetting('sfxEnabled', $event.target.checked)" class="toggle-checkbox"></label>
+                </div>
+             </div>
+             <div class="bg-surface p-4 rounded-xl border border-slate-800">
+                <h3 class="font-bold text-lg mb-4">Content</h3>
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <label>Age Tier: <span class="font-bold text-brand-400">{{user.ageTier}}</span></label>
+                    <button (click)="isEditingAgeTier.set(true)" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg text-sm font-bold">Change</button>
+                  </div>
+                   <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Hide Adult Content</span><input type="checkbox" [checked]="user.settings.hideAdultContent" (change)="updateUserSetting('hideAdultContent', $event.target.checked)" class="toggle-checkbox"></label>
+                  <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Strict Safe Mode</span><input type="checkbox" [checked]="user.settings.strictSafeMode" (change)="updateUserSetting('strictSafeMode', $event.target.checked)" class="toggle-checkbox"></label>
+                </div>
+             </div>
+             <div class="bg-surface p-4 rounded-xl border border-slate-800">
+                <h3 class="font-bold text-lg mb-4">Simulation</h3>
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <label>World Clock Speed</label>
+                    <span>{{ user.settings.worldClockSpeed === 0 ? 'Paused' : user.settings.worldClockSpeed + 'x' }}</span>
+                  </div>
+                  <input type="range" [ngModel]="user.settings.worldClockSpeed" (ngModelChange)="updateUserSetting('worldClockSpeed', $event)" min="0" max="60" step="1" class="w-full">
+                </div>
+             </div>
+           }
+        </div>
+      }
+    }
+    @case ('data') {
+      @defer {
+        <div class="animate-fade-in space-y-4">
+           <div class="bg-surface p-4 rounded-xl border border-slate-800">
+              <h3 class="font-bold text-lg mb-4">Manage Data</h3>
+               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <button (click)="exportState()" class="bg-slate-700 hover:bg-slate-600 px-4 py-3 rounded-lg font-bold">Export My Data</button>
+                  <div class="relative"><input type="file" (change)="importState($event)" accept=".json" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"><button class="w-full bg-slate-700 hover:bg-slate-600 px-4 py-3 rounded-lg font-bold">Import Data</button></div>
+               </div>
+               @if(dataManagementError()) { <p class="text-red-400 text-sm mt-2">{{dataManagementError()}}</p> }
+            </div>
+
+            <div class="bg-surface p-4 rounded-xl border border-slate-800">
+              <h3 class="font-bold text-lg mb-4">Blocked Characters</h3>
+              <div class="space-y-2">
+                @for(char of blockedCharacters(); track char.id) {
+                  <div class="flex items-center justify-between bg-midnight p-2 rounded-lg">
+                    <div class="flex items-center gap-3">
+                      <img [ngSrc]="char.avatarUrl" width="40" height="40" alt="avatar" class="w-10 h-10 rounded-full object-cover">
+                      <span class="font-bold">{{char.name}}</span>
+                    </div>
+                    <button (click)="unblockCharacter(char.id)" class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-bold">Unblock</button>
+                  </div>
+                } @empty { <p class="text-slate-500 text-sm text-center py-4">You haven't blocked any characters.</p> }
+              </div>
+            </div>
+             <div class="bg-surface p-4 rounded-xl border border-slate-800">
+                <h3 class="font-bold text-lg mb-4">Account</h3>
+                <div class="space-y-3">
+                  <button (click)="navigateTo.emit('safety')" class="w-full text-left bg-slate-700 hover:bg-slate-600 px-4 py-3 rounded-lg font-bold">Safety & Rules Center</button>
+                  <button (click)="shareApp()" class="w-full text-left bg-slate-700 hover:bg-slate-600 px-4 py-3 rounded-lg font-bold">{{ shareAppButtonText() }}</button>
+                  <button (click)="store.logout()" class="w-full text-left bg-red-800/50 hover:bg-red-800/70 text-red-300 px-4 py-3 rounded-lg font-bold">Log Out</button>
+                </div>
+            </div>
+        </div>
+      }
+    }
+     @case ('accessibility') {
+      @defer {
+         @if(store.user(); as user) {
+          <div class="animate-fade-in space-y-4">
+              <div class="bg-surface p-4 rounded-xl border border-slate-800">
+                  <h3 class="font-bold text-lg mb-4">Visuals</h3>
+                  <div class="space-y-3">
+                      <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">High Contrast Mode</span><input type="checkbox" [checked]="user.settings.accessibility.highContrast" (change)="updateUserAccessibilitySetting('highContrast', $event.target.checked)" class="toggle-checkbox"></label>
+                      <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Reduce Motion</span><input type="checkbox" [checked]="user.settings.accessibility.reduceMotion" (change)="updateUserAccessibilitySetting('reduceMotion', $event.target.checked)" class="toggle-checkbox"></label>
+                  </div>
+              </div>
+              <div class="bg-surface p-4 rounded-xl border border-slate-800">
+                  <h3 class="font-bold text-lg mb-4">Text</h3>
+                  <div class="space-y-3">
+                      <div class="flex items-center justify-between">
+                          <label>Font Size</label>
+                          <div class="flex gap-1 p-1 bg-midnight rounded-lg border border-slate-700">
+                              <button (click)="updateUserAccessibilitySetting('fontSize', 'small')" [class]="user.settings.accessibility.fontSize === 'small' ? 'bg-brand-500' : ''" class="px-3 py-1 text-sm font-bold rounded-md">Small</button>
+                              <button (click)="updateUserAccessibilitySetting('fontSize', 'medium')" [class]="user.settings.accessibility.fontSize === 'medium' ? 'bg-brand-500' : ''" class="px-3 py-1 text-sm font-bold rounded-md">Medium</button>
+                              <button (click)="updateUserAccessibilitySetting('fontSize', 'large')" [class]="user.settings.accessibility.fontSize === 'large' ? 'bg-brand-500' : ''" class="px-3 py-1 text-sm font-bold rounded-md">Large</button>
+                          </div>
+                      </div>
+                      <label class="flex items-center justify-between gap-2 cursor-pointer"><span class="font-medium">Dyslexic-Friendly Font</span><input type="checkbox" [checked]="user.settings.accessibility.dyslexicFont" (change)="updateUserAccessibilitySetting('dyslexicFont', $event.target.checked)" class="toggle-checkbox"></label>
+                  </div>
+              </div>
+          </div>
+         }
+      }
+    }
+  }
+</div>

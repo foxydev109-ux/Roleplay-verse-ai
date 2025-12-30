@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roleplay-Verse AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Open+Dyslexic:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: 'rgb(var(--color-brand-50) / <alpha-value>)',
+              100: 'rgb(var(--color-brand-100) / <alpha-value>)',
+              200: 'rgb(var(--color-brand-200) / <alpha-value>)',
+              300: 'rgb(var(--color-brand-300) / <alpha-value>)',
+              400: 'rgb(var(--color-brand-400) / <alpha-value>)',
+              500: 'rgb(var(--color-brand-500) / <alpha-value>)',
+              600: 'rgb(var(--color-brand-600) / <alpha-value>)',
+              700: 'rgb(var(--color-brand-700) / <alpha-value>)',
+              800: 'rgb(var(--color-brand-800) / <alpha-value>)',
+              900: 'rgb(var(--color-brand-900) / <alpha-value>)',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+            },
+            orange: {
+              400: '#fb923c',
+              500: '#f97316',
+            },
+            green: {
+              400: '#4ade80',
+              500: '#22c55e',
+            },
+            midnight: 'var(--color-bg-midnight)',
+            surface: 'var(--color-bg-surface)'
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'slide-up': 'slideUp 0.5s ease-out'
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --font-size-sm: 0.8rem;
+      --font-size-md: 1rem;
+      --font-size-lg: 1.2rem;
+      --base-font: 'Open Sans', sans-serif;
+      --dyslexic-font: 'Open Dyslexic', sans-serif;
+    }
+    body { 
+      background-color: var(--color-bg-midnight); 
+      color: var(--color-text-default); 
+      font-family: var(--base-font);
+      transition: background-color 0.3s, color 0.3s;
+    }
+    /* Hide scrollbar for clean app feel */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--color-scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--color-scrollbar-thumb); border-radius: 4px; }
+    
+    /* Color Schemes */
+    .theme-brand {
+      --color-brand-50: 253 242 248; --color-brand-100: 252 231 243; --color-brand-200: 251 207 232; --color-brand-300: 249 168 212;
+      --color-brand-400: 244 114 182; --color-brand-500: 236 72 153; --color-brand-600: 219 39 119; --color-brand-700: 190 24 93;
+      --color-brand-800: 157 23 77; --color-brand-900: 131 24 67;
+    }
+    .theme-gold {
+      --color-brand-50: 255 251 235; --color-brand-100: 254 243 199; --color-brand-200: 253 230 138; --color-brand-300: 252 211 77;
+      --color-brand-400: 251 191 36; --color-brand-500: 245 158 11; --color-brand-600: 217 119 6; --color-brand-700: 180 83 9;
+      --color-brand-800: 146 64 14; --color-brand-900: 120 53 15;
+    }
+    .theme-green {
+      --color-brand-50: 240 253 244; --color-brand-100: 220 252 231; --color-brand-200: 187 247 208; --color-brand-300: 134 239 172;
+      --color-brand-400: 74 222 128; --color-brand-500: 34 197 94; --color-brand-600: 22 163 74; --color-brand-700: 21 128 61;
+      --color-brand-800: 22 101 52; --color-brand-900: 20 83 45;
+    }
+    .theme-orange {
+      --color-brand-50: 255 247 237; --color-brand-100: 255 237 213; --color-brand-200: 254 215 170; --color-brand-300: 253 186 116;
+      --color-brand-400: 251 146 60; --color-brand-500: 249 115 22; --color-brand-600: 234 88 12; --color-brand-700: 194 65 12;
+      --color-brand-800: 154 52 18; --color-brand-900: 124 45 18;
+    }
+
+    /* Base Dark Theme (default) */
+    .dark {
+      --color-bg-midnight: #18181b;
+      --color-bg-surface: #27272a;
+      --color-text-default: #e4e4e7;
+      --color-scrollbar-track: #111;
+      --color-scrollbar-thumb: #333;
+    }
+    .dark body { background-color: var(--color-bg-midnight); color: var(--color-text-default); }
+
+    /* Light Theme Overrides */
+    .light {
+      --color-bg-midnight: #f8fafc; /* slate-50 */
+      --color-bg-surface: #ffffff;
+      --color-text-default: #1e293b; /* slate-800 */
+      --color-scrollbar-track: #e2e8f0;
+      --color-scrollbar-thumb: #cbd5e1;
+    }
+    .light .text-white { color: #1e293b !important; } /* slate-800 */
+    .light .text-slate-200 { color: #334155 !important; } /* slate-700 */
+    .light .text-slate-300 { color: #475569 !important; } /* slate-600 */
+    .light .text-slate-400 { color: #64748b !important; } /* slate-500 */
+    .light .text-slate-500 { color: #94a3b8 !important; } /* slate-400 */
+    .light .text-slate-600 { color: #94a3b8 !important; } /* slate-400 */
+    .light .text-slate-700 { color: #e2e8f0 !important; } /* slate-200 */
+    .light .border-white\/10 { border-color: #e2e8f0 !important; } /* slate-200 */
+    .light .border-slate-700 { border-color: #cbd5e1 !important; } /* slate-300 */
+    .light .border-slate-800 { border-color: #e2e8f0 !important; } /* slate-200 */
+    .light .shadow-2xl { box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.1) !important; }
+    .light .bg-black\/80, .light .bg-black\/70 { background-color: rgb(248 250 252 / 0.8) !important; }
+    .light .bg-surface\/90 { background-color: rgb(255 255 255 / 0.9) !important; }
+    .light .from-black { --tw-gradient-from: #f1f5f9; --tw-gradient-to: rgb(241 245 249 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .light .text-red-300 { color: #ef4444 !important; } /* red-500 */
+    .light .bg-red-900\/20 { background-color: rgb(254 226 226) !important; } /* red-100 */
+    .light .border-red-500\/30 { border-color: #fca5a5 !important; } /* red-300 */
+    .light .text-red-400 { color: #ef4444 !important; } /* red-500 */
+    .light .text-blue-300 { color: #3b82f6 !important; } /* blue-500 */
+    .light .bg-blue-600\/20 { background-color: #dbeafe !important; } /* blue-100 */
+
+    /* Time of Day Themes (only apply in dark mode) */
+    .dark .theme-day { --color-bg-midnight: #18181b; --color-bg-surface: #27272a; transition: background-color 0.5s ease-in-out; }
+    .dark .theme-evening { --color-bg-midnight: #262130; --color-bg-surface: #352f44; transition: background-color 0.5s ease-in-out; }
+    .dark .theme-night { --color-bg-midnight: #0c0a09; --color-bg-surface: #1c1917; transition: background-color 0.5s ease-in-out; }
+
+    /* Accessibility Styles */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+    .font-size-small { font-size: var(--font-size-sm); }
+    .font-size-medium { font-size: var(--font-size-md); }
+    .font-size-large { font-size: var(--font-size-lg); }
+    body.font-dyslexic { font-family: var(--dyslexic-font) !important; }
+    body.font-dyslexic input, body.font-dyslexic textarea, body.font-dyslexic button, body.font-dyslexic select { font-family: var(--dyslexic-font) !important; }
+    
+    .high-contrast {
+      --color-bg-midnight: #000000 !important;
+      --color-bg-surface: #1a1a1a !important;
+      --color-text-default: #ffffff !important;
+      --color-text-muted: #cccccc !important;
+      --color-border: #666666 !important;
+      --color-brand: #ff69b4 !important;
+    }
+    .high-contrast body { background-color: var(--color-bg-midnight); color: var(--color-text-default); }
+    .high-contrast .bg-surface, .high-contrast .bg-surface\/90 { background-color: var(--color-bg-surface); }
+    .high-contrast .text-slate-300, .high-contrast .text-slate-400, .high-contrast .text-slate-500 { color: var(--color-text-muted); }
+    .high-contrast .border-white\/10, .high-contrast .border-slate-700, .high-contrast .border-slate-800 { border-color: var(--color-border); }
+    .high-contrast .from-brand-500, .high-contrast .to-brand-500, .high-contrast .bg-brand-600, .high-contrast .bg-brand-500, .high-contrast .text-brand-400 {
+      background-image: none !important;
+      background-color: var(--color-brand) !important;
+      color: #000 !important;
+    }
+
+    .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Weather Effects */
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      animation: fall linear infinite;
+    }
+    .raindrop {
+      position: absolute;
+      bottom: 100%;
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.25) 100%);
+      animation: drop linear infinite;
+    }
+    @keyframes fall {
+      from { transform: translateY(0vh) translateX(-10vw); }
+      to { transform: translateY(110vh) translateX(10vw); }
+    }
+    @keyframes drop {
+      from { transform: translateY(0vh); }
+      to { transform: translateY(110vh); }
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "rxjs": "https://esm.sh/rxjs@^7.8.2?conditions=es2015",
+    "rxjs/operators": "https://esm.sh/rxjs@^7.8.2/operators?conditions=es2015",
+    "rxjs/ajax": "https://esm.sh/rxjs@^7.8.2/ajax?conditions=es2015",
+    "rxjs/webSocket": "https://esm.sh/rxjs@^7.8.2/webSocket?conditions=es2015",
+    "rxjs/testing": "https://esm.sh/rxjs@^7.8.2/testing?conditions=es2015",
+    "rxjs/fetch": "https://esm.sh/rxjs@^7.8.2/fetch?conditions=es2015",
+    "@google/genai": "https://next.esm.sh/@google/genai@^1.34.0?external=rxjs",
+    "@angular/common": "https://next.esm.sh/@angular/common@^21.0.6?external=rxjs",
+    "@angular/platform-browser": "https://next.esm.sh/@angular/platform-browser@^21.0.6?external=rxjs",
+    "@angular/forms": "https://next.esm.sh/@angular/forms@^21.0.6?external=rxjs",
+    "@angular/compiler": "https://next.esm.sh/@angular/compiler@^21.0.6?external=rxjs",
+    "@angular/core": "https://next.esm.sh/@angular/core@^21.0.6?external=rxjs"
+  }
+}
+</script>
+</head>
+<body>
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-brand-500 focus:text-white">Skip to main content</a>
+  <app-root></app-root>
+</body>
+</html>

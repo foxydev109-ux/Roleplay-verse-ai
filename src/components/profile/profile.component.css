@@ -1,0 +1,14 @@
+.toggle-checkbox {
+  @apply w-14 h-8 bg-slate-700 border-2 border-transparent rounded-full appearance-none transition-colors duration-300 ease-in-out relative cursor-pointer;
+  background-image: linear-gradient(to right, theme(colors.slate.800), theme(colors.slate.700));
+}
+.toggle-checkbox:checked {
+  @apply border-brand-400/50;
+  background-image: linear-gradient(to right, theme(colors.brand.500), theme(colors.orange.400));
+}
+.toggle-checkbox::before {
+  @apply content-[''] w-6 h-6 bg-white rounded-full absolute top-1/2 left-1 -translate-y-1/2 transition-transform duration-300 ease-in-out shadow-lg;
+}
+.toggle-checkbox:checked::before {
+  @apply translate-x-6;
+}

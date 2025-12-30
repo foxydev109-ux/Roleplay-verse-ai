@@ -1,0 +1,247 @@
+<div class="flex flex-col h-full bg-midnight relative">
+  <!-- Header -->
+  <div class="absolute top-0 left-0 right-0 z-10 p-4 bg-surface/90 backdrop-blur-xl border-b border-white/10 shadow-sm">
+    <div class="flex items-center relative">
+        <button (click)="closeChat()" aria-label="Close Chat" class="mr-2 text-slate-400 hover:text-white transition-colors p-2 -ml-2 rounded-full hover:bg-white/10">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="flex items-center gap-3">
+          <img [ngSrc]="character()?.avatarUrl || ''" [alt]="character()?.name" width="40" height="40" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 object-cover shadow-inner">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-bold text-white leading-none text-base truncate">{{ character()?.name || 'Unknown' }}</h3>
+            @if(world()) {
+              <div class="text-[11px] text-slate-400 font-medium tracking-wide mt-1 truncate">
+                {{ world()?.timeOfDay }} &middot; {{ world()?.weather }} &middot; {{ world()?.season }}
+              </div>
+            }
+          </div>
+        </div>
+        <div class="ml-auto flex items-center gap-1 relative">
+          <div class="relative mr-2">
+            <select [ngModel]="activeSession()?.mode" (ngModelChange)="changeChatMode($event)" class="text-[11px] bg-slate-800 border border-slate-700 text-slate-300 font-medium tracking-wide appearance-none outline-none cursor-pointer pr-6 pl-2 py-1 rounded-md">
+              <option value="Default">Default</option>
+              <option value="Story">Story</option>
+              <option value="Chill">Chill</option>
+              <option value="Interview">Interview</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/></svg>
+          </div>
+          <button (click)="toggleJournal()" aria-label="Open Journal" class="text-slate-400 hover:text-white transition-colors p-2 rounded-full hover:bg-white/10">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </button>
+          <button (click)="isOptionsMenuOpen.set(!isOptionsMenuOpen())" aria-label="Open chat options" class="text-slate-400 hover:text-white transition-colors p-2 rounded-full hover:bg-white/10">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/></svg>
+          </button>
+          @if(isOptionsMenuOpen()) {
+            <div class="absolute top-full right-0 mt-2 w-56 bg-surface rounded-lg shadow-lg border border-slate-700 z-10 animate-fade-in" (clickOutside)="isOptionsMenuOpen.set(false)">
+              <label class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center justify-between gap-2 cursor-pointer">
+                <span>Show Inner Monologue</span>
+                <input type="checkbox" class="toggle-checkbox" [checked]="activeSession()?.showInnerMonologue" (change)="toggleInnerMonologue($event)">
+              </label>
+              <div class="my-1 h-px bg-slate-700"></div>
+              <button (click)="quickSave()" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-700/50 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v4.5h2a.5.5 0 0 1 .354.854l-2.5 2.5a.5.5 0 0 1-.708 0l-2.5-2.5A.5.5 0 0 1 5.5 6.5h2V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z"/><path d="M3 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5M3 8a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5A.5.5 0 0 1 3 8m0 2.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/></svg>
+                  <span>Quick Save</span>
+                </div>
+                @if(activeSession()?.quickSaveState?.timestamp) { <span class="text-xs text-slate-500">{{ activeSession()?.quickSaveState?.timestamp | date:'shortTime' }}</span> }
+              </button>
+              <button (click)="quickLoad()" [disabled]="!activeSession()?.quickSaveState" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-700/50 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/><path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.5A5.002 5.002 0 0 0 8 3M3.5 12A5.002 5.002 0 0 0 8 15c1.552 0 2.94-.707-3.857-1.818a.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.5z"/></svg>
+                <span>Quick Load</span>
+              </button>
+              <div class="my-1 h-px bg-slate-700"></div>
+              <button (click)="resetConversation()" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-700/50 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></svg>
+                <span>Reset Conversation</span>
+              </button>
+              <button (click)="blockCharacter()" class="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-red-400/10 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M2.71 12.584c.218.252.454.488.706.707l9.875-9.875a7.034 7.034 0 0 0-.707-.707l-9.875 9.875Z"/></svg>
+                <span>Block Character</span>
+              </button>
+              <div class="my-1 h-px bg-slate-700"></div>
+              <button (click)="openReportModal()" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-700/50 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>
+                <span>Report Content</span>
+              </button>
+            </div>
+          }
+        </div>
+    </div>
+
+    <!-- Status Bars -->
+    @if (character(); as char) {
+      @if(char.isMortal && store.user()?.settings.showStatusBars) {
+        <div class="absolute bottom-0 left-4 right-4 translate-y-full flex flex-col gap-1 pt-2">
+            <!-- Health Bar -->
+            <div class="flex items-center gap-2" title="Health: {{ char.health }}/100">
+                <span class="text-[10px] font-bold text-red-300 w-10 text-right">HP</span>
+                <div class="w-full bg-slate-900/50 rounded-full h-2 border border-slate-700/50 overflow-hidden">
+                    <div class="bg-gradient-to-r from-red-500 via-red-400 to-rose-400 h-full rounded-full transition-all duration-500" [style.width.%]="char.health"></div>
+                </div>
+            </div>
+            <!-- Temperature Bar -->
+             <div class="flex items-center gap-2" title="Body Temp: {{ char.temperature }}/100">
+                <span class="text-[10px] font-bold text-sky-300 w-10 text-right">Temp</span>
+                <div class="w-full bg-slate-900/50 rounded-full h-2 border border-slate-700/50 overflow-hidden relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-500 via-green-400 to-red-500"></div>
+                    <div class="absolute top-0 bottom-0 bg-white h-full w-1 transition-all duration-500" [style.left.%]="char.temperature"></div>
+                </div>
+            </div>
+             <!-- Wealth Status -->
+            <div class="flex items-center gap-2" [title]="'Wealth: ' + char.wealth">
+                <span class="text-[10px] font-bold text-amber-300 w-10 text-right">Wealth</span>
+                <div class="w-full bg-slate-900/50 rounded-full h-2 border border-slate-700/50 flex items-center px-2">
+                    <span class="text-[9px] font-bold text-amber-200/80 tracking-wider">{{ char.wealth }}</span>
+                </div>
+            </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Messages Area -->
+  <div #scrollContainer class="flex-1 overflow-y-auto p-4 pt-52 pb-32 space-y-4 scroll-smooth">
+    @if (parsedMessages().length === 0) {
+      <div class="text-sm text-slate-400 bg-surface/50 rounded-lg p-4 mb-4 border border-slate-700/50 animate-fade-in">
+        <h2 class="font-bold text-lg text-amber-400/80 mb-2">Setting the Scene...</h2>
+        <p class="mb-2">You find yourself in <b class="text-slate-300">{{world()?.name}}</b>, a world known for its <b class="text-slate-300">{{world()?.climate || 'varied'}}</b> climate. It is currently <b class="text-slate-300">{{world()?.timeOfDay}}</b>, and the weather is <b class="text-slate-300">{{world()?.weather}}</b>.</p>
+        <p>Before you is <b class="text-slate-300">{{character()?.name}}</b>. {{character()?.description}}</p>
+        @if(character()?.home) {
+          <p class="mt-2">You appear to be at their home: <b class="text-slate-300">{{character()?.home}}</b>.</p>
+        }
+        <p class="text-xs text-slate-500 mt-4">This is the beginning of your conversation. All characters are fictional AIs.</p>
+      </div>
+    }
+
+    @for (msg of parsedMessages(); track msg.id) {
+      <div [class]="'flex w-full items-end gap-3 ' + (msg.role === 'user' ? 'justify-end' : 'justify-start') + ' animate-slide-up group'">
+        @if(msg.role === 'model') { <img [ngSrc]="character()?.avatarUrl || ''" [alt]="character()?.name" width="36" height="36" class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 object-cover mb-1"> }
+        <div [class]="'max-w-[75%] relative px-5 py-3 shadow-sm text-[15px] leading-relaxed ' + (msg.role === 'user' ? 'bg-gradient-to-br from-brand-500 to-orange-400 text-white rounded-2xl rounded-tr-sm' : 'bg-surface text-slate-200 rounded-2xl rounded-tl-sm')">
+          <p class="whitespace-pre-wrap font-sans">
+            @for(part of msg.parts; track $index) {
+              @if(part.type === 'dialogue') {
+                <span>{{ part.text }}</span>
+              }
+              @if(part.type === 'monologue' && activeSession()?.showInnerMonologue) {
+                <span class="italic text-slate-400">*{{ '{' }}{{ part.text }}{{ '}' }}*</span>
+              }
+            }
+          </p>
+          
+          <div class="absolute bottom-[-16px] left-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-midnight border border-slate-700 rounded-full p-1">
+              <button (click)="addReaction(msg.id, 'Like')" aria-label="React with Like" class="reaction-btn">👍</button>
+              <button (click)="addReaction(msg.id, 'Love')" aria-label="React with Love" class="reaction-btn">❤️</button>
+              <button (click)="addReaction(msg.id, 'Dislike')" aria-label="React with Dislike" class="reaction-btn">👎</button>
+              <button (click)="addReaction(msg.id, 'Hate')" aria-label="React with Hate" class="reaction-btn">😠</button>
+          </div>
+         
+          <div class="flex items-center justify-between mt-2">
+            <div class="flex gap-2">
+              @for(reaction of msg.reactions; track reaction.type) {
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/50">{{ getReactionEmoji(reaction.type) }} {{ reaction.count }}</span>
+              }
+            </div>
+            <p [class]="'text-[10px] font-medium opacity-60'">{{ msg.timestamp | date:'shortTime' }}</p>
+          </div>
+        </div>
+      </div>
+    } 
+
+    @if (isThinking() && thinkingMessage()) {
+      <div class="flex justify-start items-end gap-3 w-full animate-fade-in">
+        <img [ngSrc]="character()?.avatarUrl || ''" alt="avatar" width="36" height="36" class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 object-cover mb-1 animate-pulse">
+        <div class="bg-surface border border-slate-700 rounded-2xl rounded-tl-sm px-5 py-3 flex items-center gap-2 shadow-lg">
+          @if (thinkingMessage()?.includes('typing')) {
+            <span class="text-sm text-slate-400">{{ thinkingMessage() }}</span>
+            <div class="flex gap-1">
+              <span class="w-1.5 h-1.5 bg-slate-500 rounded-full animate-[bounce_1.4s_infinite_ease-in-out]"></span>
+              <span class="w-1.5 h-1.5 bg-slate-500 rounded-full animate-[bounce_1.4s_infinite_ease-in-out_0.2s]"></span>
+              <span class="w-1.5 h-1.5 bg-slate-500 rounded-full animate-[bounce_1.4s_infinite_ease-in-out_0.4s]"></span>
+            </div>
+          } @else {
+            <span class="text-sm text-slate-400">{{ thinkingMessage() }}</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Input Area -->
+  <div class="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black via-black/95 to-transparent pt-10">
+    <div class="max-w-3xl mx-auto bg-midnight/80 backdrop-blur-md rounded-[2rem] border border-slate-800 p-1.5 flex items-end gap-2 shadow-2xl shadow-black/50 focus-within:border-brand-500/50 transition-colors relative">
+       @if(isDirectorToolkitOpen()) {
+        <div class="absolute bottom-full left-0 mb-2 w-64 bg-surface rounded-lg shadow-lg border border-slate-700 z-10 animate-fade-in">
+          @if(isCompassMenuOpen()) {
+              <!-- Compass Menu -->
+              <button (click)="isCompassMenuOpen.set(false)" class="w-full text-left px-4 py-2 text-sm text-slate-400 hover:bg-slate-700/50 flex items-center gap-3"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back</button>
+              <div class="my-1 h-px bg-slate-700"></div>
+              <button (click)="steerWithCompass('Heart')" class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center gap-3">❤️ Heart (Emotional)</button>
+              <button (click)="steerWithCompass('Mind')" class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center gap-3">🧠 Mind (Logical)</button>
+              <button (click)="steerWithCompass('Fate')" class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center gap-3">✨ Fate (Mythic)</button>
+              <button (click)="steerWithCompass('Chaos')" class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center gap-3">🌀 Chaos (Unpredictable)</button>
+          } @else {
+              <!-- Main Toolkit Menu -->
+              <button (click)="requestMemory()" [disabled]="isThinking()" class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-300"><path d="M12 2a5 5 0 0 0-5 5c0 1.54.64 2.92 1.68 3.82l-1.05 3.16c-.2.6.43 1.18 1.05.98l3.16-1.05c.9.04 1.78-.18 2.59-.58l1.23 1.23a1.5 1.5 0 0 0 2.12 0l2.12-2.12a1.5 1.5 0 0 0 0-2.12l-1.23-1.23c.4-1.21.58-2.59.58-4.15a5 5 0 0 0-5-5zm0 2a3 3 0 0 1 3 3c0 .83-.34 1.58-.88 2.12a3.03 3.03 0 0 1-4.24 0A3 3 0 0 1 7 7a3 3 0 0 1 3-3z"/></svg>Recall a Memory</button>
+              <button (click)="influenceFate()" [disabled]="isThinking()" class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-300"><path d="M12 2a10 10 0 0 0-9.94 11.23 5 5 0 0 1 .58 8.27 10 10 0 0 0 18.72 0 5 5 0 0 1 .58-8.27A10 10 0 0 0 12 2z"/></svg>Influence Fate</button>
+              <button (click)="introduceComplication()" [disabled]="isThinking()" class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-300"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>Introduce Complication</button>
+              <button (click)="isCompassMenuOpen.set(true)" class="w-full text-left px-4 py-3 text-sm hover:bg-slate-700/50 flex items-center gap-3"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-300"><circle cx="12" cy="12" r="10"/><path d="m12 2 4 10-4 10-4-10z"/></svg>Narrative Compass</button>
+          }
+        </div>
+      }
+      <button (click)="isDirectorToolkitOpen.set(!isDirectorToolkitOpen())" aria-label="Director's Toolkit" class="w-12 h-12 mb-[1px] flex-shrink-0 rounded-full bg-slate-800 text-purple-300 hover:bg-slate-700 flex items-center justify-center transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.32 12.66 12 22l-9.32-9.34"/><path d="M16.5 2.5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z"/><path d="m12 12 5.5-5.5"/><path d="M12 22v-6.5L8.5 12 12 8.5V2"/></svg>
+      </button>
+      <textarea [(ngModel)]="newMessage" (keydown)="handleKeyDown($event)" placeholder="Message..." rows="1" style="min-height: 48px; max-height: 120px;" class="flex-1 bg-transparent text-white rounded-[1.5rem] px-5 py-3.5 focus:ring-0 border-none outline-none resize-none placeholder:text-slate-500 leading-relaxed scrollbar-hide"></textarea>
+      <button (click)="sendMessage()" [disabled]="!newMessage.trim() || isThinking()" aria-label="Send Message" class="w-12 h-12 mb-[1px] flex-shrink-0 rounded-full bg-gradient-to-r from-orange-400 via-gold-400 to-green-400 text-midnight font-bold flex items-center justify-center hover:scale-105 active:scale-95 disabled:opacity-40 disabled:scale-100 disabled:cursor-not-allowed transition-all shadow-lg shadow-gold-400/20">
+        @if (isThinking()) { <div class="w-4 h-4 border-2 border-slate-800 border-t-transparent rounded-full animate-spin"></div> } 
+        @else { <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="translate-x-[2px] translate-y-[1px]"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg> }
+      </button>
+    </div>
+    <p class="text-[10px] text-center text-slate-700 mt-3 font-medium tracking-wide"> All characters are AI and fictional. Please create original content only. </p>
+  </div>
+
+  <!-- Private Journal -->
+  @if (isJournalOpen()) {
+    <div class="absolute inset-0 bg-black/70 z-20 flex justify-end" (click)="isJournalOpen.set(false)">
+      <div class="w-full max-w-md h-full bg-surface border-l border-slate-700 shadow-2xl flex flex-col animate-slide-in-left" (click)="$event.stopPropagation()">
+        <header class="p-4 border-b border-slate-700 flex items-center justify-between"><h3 class="text-lg font-bold">Private Journal</h3><button (click)="isJournalOpen.set(false)" aria-label="Close Journal" class="p-2 rounded-full hover:bg-white/10"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+          @for(entry of activeSession()?.journal; track entry.id) {
+            <div class="bg-midnight p-3 rounded-lg border border-slate-800 text-sm">
+              @if(editingEntryId() === entry.id) {
+                <textarea [(ngModel)]="editText" class="w-full bg-slate-900 rounded p-2 resize-none" rows="3"></textarea>
+                <div class="flex gap-2 mt-2"><button (click)="saveEditedEntry(entry.id)" class="text-xs bg-green-600 px-2 py-1 rounded">Save</button><button (click)="editingEntryId.set(null)" class="text-xs bg-slate-700 px-2 py-1 rounded">Cancel</button></div>
+              } @else {
+                <p class="whitespace-pre-wrap text-slate-300">{{ entry.text }}</p>
+                <div class="text-right text-slate-500 text-[10px] mt-2 flex justify-between items-center">
+                  <span>{{ entry.timestamp | date:'short' }}</span>
+                  <div><button (click)="startEditing(entry)" class="px-2 py-1 hover:text-white">Edit</button><button (click)="deleteEntry(entry.id)" class="px-2 py-1 hover:text-red-400">Delete</button></div>
+                </div>
+              }
+            </div>
+          } @empty { <p class="text-slate-500 text-center py-8">No journal entries yet.</p> }
+        </div>
+        <div class="p-4 border-t border-slate-700">
+          <h4 class="font-bold mb-2">New Entry</h4>
+          <textarea [(ngModel)]="newJournalEntry" placeholder="Record your private thoughts here..." rows="4" class="w-full bg-midnight p-3 rounded-lg border border-slate-800 focus:border-brand-500 outline-none"></textarea>
+          <button (click)="saveNewEntry()" [disabled]="!newJournalEntry.trim()" class="w-full mt-2 py-2 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Add to Journal</button>
+          <p class="text-[10px] text-slate-600 mt-2 text-center">These notes are not seen by the AI.</p>
+        </div>
+      </div>
+    </div>
+  }
+  
+  <!-- Report Modal -->
+  @if (isReportModalOpen()) {
+    <div class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 animate-fade-in" (click)="isReportModalOpen.set(false)">
+      <div class="bg-surface w-full max-w-md rounded-2xl p-6 border border-slate-700 space-y-4 animate-slide-up" (click)="$event.stopPropagation()">
+        <h2 class="text-xl font-bold">Report Content</h2>
+        <p class="text-sm text-slate-400">Please provide a reason. Your safety is our priority.</p>
+        <div><textarea [(ngModel)]="reportReason" rows="4" class="w-full bg-midnight p-3 rounded-lg border border-slate-700" placeholder="Describe the issue..."></textarea></div>
+        <div class="flex gap-3 pt-2"><button (click)="isReportModalOpen.set(false)" class="flex-1 py-3 bg-slate-700 rounded-lg font-bold">Cancel</button><button (click)="submitReport()" [disabled]="!reportReason.trim()" class="flex-1 py-3 bg-red-600 rounded-lg font-bold disabled:opacity-50">Submit Report</button></div>
+      </div>
+    </div>
+  }
+
+</div>

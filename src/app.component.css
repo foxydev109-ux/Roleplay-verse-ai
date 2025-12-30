@@ -1,0 +1,28 @@
+.main-view {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Use vh for full viewport height */
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 70px; /* Space for nav bar */
+}
+
+/* Custom scrollbar for main content */
+main::-webkit-scrollbar {
+  width: 8px;
+}
+main::-webkit-scrollbar-track {
+  background: var(--color-bg-midnight);
+}
+main::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 4px;
+}
+main::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}

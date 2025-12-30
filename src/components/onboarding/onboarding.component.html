@@ -1,0 +1,154 @@
+<div class="min-h-screen flex flex-col items-center justify-center bg-midnight p-4 animate-fade-in">
+
+  <!-- Romance Confirmation Modal -->
+  @if(romanceConfirmation(); as confirm) {
+    <div class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 animate-fade-in backdrop-blur-sm">
+      <div class="bg-surface w-full max-w-md rounded-2xl p-6 border-2 border-amber-500/50 space-y-4 animate-slide-up text-center shadow-2xl shadow-amber-500/20">
+        <div class="w-16 h-16 mx-auto bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center border-2 border-amber-500/30">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a3 3 0 0 1 3 3v.066c.324.128.64.294.946.492a.5.5 0 0 1 .12.643l-1.5 2.5a.5.5 0 0 1-.644.12l-.945-.492V11a3 3 0 0 1-6 0V7.82a.5.5 0 0 1-.644-.12l-1.5-2.5a.5.5 0 0 1 .12-.643A4.01 4.01 0 0 1 5 4.066V4a3 3 0 0 1 3-3m0 1a2 2 0 0 0-2 2v.066a5.01 5.01 0 0 0-.853.385l-1.5 2.5a.5.5 0 0 0 .12.643l.945.492V11a2 2 0 1 0 4 0V7.58a.5.5 0 0 0-.12-.357l-.945-.492a.5.5 0 0 0-.246-.062V4a2 2 0 0 0-2-2"/></svg>
+        </div>
+        <h2 class="text-xl font-bold text-amber-400">Confirmation: {{ confirm.level }} Romance</h2>
+        @if(confirm.level === 'PG13') {
+          <p class="text-slate-300">This setting allows for more developed romantic themes, like dating scenarios and kissing. It may imply sensual situations ('fade-to-black') but will never contain explicit descriptions.</p>
+        } @else {
+          <p class="text-slate-300">This setting is for 18+ users only. It allows for mature, complex, and intense emotional themes. While it may allude to adult situations, it does <b class="text-white">not</b> permit graphic or explicit sexual content, in accordance with platform safety policies.</p>
+        }
+        <p class="text-xs text-slate-400">You will only see this confirmation once per rating level.</p>
+        <div class="flex gap-3 pt-2">
+          <button (click)="confirm.onCancel()" class="flex-1 py-3 bg-slate-700 rounded-lg font-bold">Cancel</button>
+          <button (click)="confirm.onConfirm()" class="flex-1 py-3 bg-amber-600 rounded-lg font-bold">I Understand & Proceed</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Copyright Violation Modal -->
+  @if(copyrightViolationWarning(); as warning) {
+    <div class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 animate-fade-in backdrop-blur-sm">
+      <div class="bg-surface w-full max-w-md rounded-2xl p-6 border-2 border-red-500/50 space-y-4 animate-slide-up text-center shadow-2xl shadow-red-500/20">
+        <div class="w-16 h-16 mx-auto bg-red-500/20 text-red-400 rounded-full flex items-center justify-center border-2 border-red-500/30">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>
+        </div>
+        <h2 class="text-xl font-bold text-red-400">Copyright Violation Detected</h2>
+        <p class="text-slate-300">Our AI detected the term "<b class="text-white">{{warning.violation}}</b>" in your creation, which appears to be copyrighted material.</p>
+        <div class="text-left text-sm bg-midnight/50 p-3 rounded-lg border border-slate-700">
+          <p class="font-bold mb-1">Rule:</p>
+          <p class="text-slate-400">To protect our community, all content on this platform must be original. Using characters, brands, or franchises from existing media (e.g., My Little Pony, Starbucks) is not permitted.</p>
+        </div>
+        <div class="text-left text-sm bg-red-900/20 p-3 rounded-lg border border-red-500/30">
+          <p class="font-bold mb-1 text-red-300">Consequence:</p>
+          <p class="text-slate-400">This is your <b class="text-white">{{warning.strikes}}st strike</b>. Your Trust Score has been reduced. Further violations will lead to feature restrictions.</p>
+        </div>
+        <button (click)="copyrightViolationWarning.set(null)" class="w-full mt-2 py-2 bg-red-600 rounded-lg font-bold">I Understand</button>
+      </div>
+    </div>
+  }
+
+  <div class="w-full max-w-2xl">
+    <!-- Progress Bar -->
+    <div class="mb-8">
+      <div class="flex justify-between mb-2 text-sm font-bold text-slate-400">
+        <span>Step 1: Persona</span>
+        <span>Step 2: World</span>
+        <span>Step 3: Character</span>
+      </div>
+      <div class="w-full bg-surface rounded-full h-2.5 border border-slate-700">
+        <div class="bg-gradient-to-r from-brand-500 to-orange-400 h-2 rounded-full transition-all duration-500" [style.width.%]="(store.user()?.onboardingStep ?? 0) * 50"></div>
+      </div>
+    </div>
+
+    <div class="bg-surface w-full rounded-2xl p-8 border border-slate-700 space-y-6">
+      @switch (store.user()?.onboardingStep) {
+        @case (0) {
+          <!-- Step 1: Persona -->
+          <div class="animate-fade-in">
+            <header class="text-center">
+              <h1 class="text-2xl font-bold">Create Your Persona</h1>
+              <p class="text-slate-400">This is who you are in the story. The AI will interact with you as this character.</p>
+            </header>
+             <div class="bg-red-900/20 p-3 my-4 rounded-lg border border-red-500/30 text-center">
+                <p class="text-xs text-red-300 font-bold">Original Content Only: Do not use copyrighted material (e.g., My Little Pony, Starbucks). Violations result in account strikes.</p>
+            </div>
+            <div class="flex flex-col items-center gap-4 my-6">
+              <img [ngSrc]="editablePersona.avatarUrl" width="96" height="96" class="w-24 h-24 rounded-full object-cover ring-2 ring-slate-700" alt="Persona avatar">
+              <div class="flex gap-2">
+                <input type="file" (change)="handleAvatarUpload($event, 'persona')" class="hidden" #personaAvatarUpload>
+                <button (click)="personaAvatarUpload.click()" class="bg-slate-700/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">Upload</button>
+                <button (click)="generatePersonaAvatar()" [disabled]="isGeneratingPersonaAvatar() || !editablePersona.description.trim()" class="bg-slate-700/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50">
+                  @if(isGeneratingPersonaAvatar()) { <span>Generating...</span> } @else { <span>Generate w/ AI</span> }
+                </button>
+              </div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-4">
+              <div><label class="font-bold text-sm">Name *</label><input [(ngModel)]="editablePersona.name" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></div>
+              <div><label class="font-bold text-sm">Gender</label><input [(ngModel)]="editablePersona.gender" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></div>
+              <div><label class="font-bold text-sm">Age</label><input [(ngModel)]="editablePersona.age" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></div>
+            </div>
+            <div><label class="font-bold text-sm">Description *</label><textarea [(ngModel)]="editablePersona.description" rows="4" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></textarea></div>
+            <button (click)="savePersona()" [disabled]="!editablePersona.name.trim() || !editablePersona.description.trim()" class="w-full py-3 mt-4 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Save & Continue</button>
+          </div>
+        }
+        @case (1) {
+          <!-- Step 2: World -->
+          <div class="animate-fade-in">
+             <header class="text-center">
+              <h1 class="text-2xl font-bold">Build Your First World</h1>
+              <p class="text-slate-400">This is the stage for your story. Give it a name and a brief description to start.</p>
+            </header>
+            <div class="space-y-4 mt-6">
+              <div><label class="font-bold text-sm">World Name *</label><input [(ngModel)]="newWorld.name" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></div>
+              <div><label class="font-bold text-sm">Description *</label><textarea [(ngModel)]="newWorld.description" rows="4" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></textarea></div>
+              <div><label class="font-bold text-sm">Climate</label><input [(ngModel)]="newWorld.climate" placeholder="e.g., Tropical, Arctic, Temperate" class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></div>
+              <div><label class="font-bold text-sm">World Rules</label><textarea [(ngModel)]="newWorld.rules" rows="3" placeholder="e.g., Magic is forbidden. Time travel is possible but dangerous." class="w-full bg-midnight p-2 mt-1 rounded-md border border-slate-700"></textarea></div>
+            </div>
+            <button (click)="saveWorld()" [disabled]="!newWorld.name.trim() || !newWorld.description.trim()" class="w-full py-3 mt-4 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Save & Continue</button>
+          </div>
+        }
+        @case (2) {
+          <!-- Step 3: Character -->
+          <div class="animate-fade-in">
+            <header class="text-center">
+              <h1 class="text-2xl font-bold">Create Your First Character</h1>
+              <p class="text-slate-400">Design an AI character to interact with. Their personality is up to you!</p>
+            </header>
+            <div class="bg-red-900/20 p-3 my-4 rounded-lg border border-red-500/30 text-center">
+                <p class="text-xs text-red-300 font-bold">Original Content Only: Do not use copyrighted material (e.g., My Little Pony, Starbucks). Violations result in account strikes.</p>
+            </div>
+            <div class="flex items-start gap-6 mt-6">
+              <div class="flex-shrink-0 flex flex-col items-center gap-2 w-32">
+                <img [ngSrc]="newChar.avatarUrl" width="128" height="128" class="w-32 h-32 rounded-full object-cover ring-2 ring-slate-700" alt="Character avatar">
+                <div class="flex gap-2">
+                    <input type="file" (change)="handleAvatarUpload($event, 'char')" class="hidden" #charAvatarUpload>
+                    <button (click)="charAvatarUpload.click()" class="bg-slate-700/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">Upload</button>
+                    <button (click)="generateCharacterAvatar()" [disabled]="isGeneratingCharAvatar() || !newChar.description.trim()" class="bg-slate-700/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50">
+                      @if(isGeneratingCharAvatar()) { <span class="text-xs">Generating...</span> } @else { <span class="text-xs">Generate</span> }
+                    </button>
+                </div>
+              </div>
+              <div class="flex-grow space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div><label class="block text-sm font-medium mb-1">Name *</label><input [(ngModel)]="newChar.name" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                  <div><label class="block text-sm font-medium mb-1">Gender</label><input [(ngModel)]="newChar.gender" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                  <div><label class="block text-sm font-medium mb-1">Age</label><input [(ngModel)]="newChar.age" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></div>
+                </div>
+                 <div>
+                    <label class="block text-sm font-medium mb-1">Core Description *</label>
+                    <textarea [(ngModel)]="newChar.description" rows="3" class="w-full bg-midnight p-2 rounded-lg border border-slate-700"></textarea>
+                 </div>
+                 <div>
+                    <label class="block text-sm font-medium mb-1">Romance Intensity</label>
+                    <select [ngModel]="newChar.romanceIntensity" (change)="handleRomanceChange($event)" class="w-full bg-midnight p-2 rounded-lg border border-slate-700">
+                      @for (level of availableRomanceIntensities(); track level) {
+                        <option [value]="level">{{level}}</option>
+                      }
+                    </select>
+                </div>
+              </div>
+            </div>
+             <button (click)="saveCharacter()" [disabled]="!newChar.name.trim() || !newChar.description.trim()" class="w-full py-3 mt-4 bg-brand-600 rounded-lg font-bold disabled:opacity-50">Finish & Enter the Verse</button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>
